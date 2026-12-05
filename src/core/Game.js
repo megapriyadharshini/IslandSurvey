@@ -114,7 +114,12 @@ export class Game {
   openSurveyPanel(marker) {
     this.input.clear();
     this.activeSurveyMarker = marker;
-    this.modals.openSurvey(marker, this.level.completedSurveys, this.level.totalSurveys);
+    this.modals.openSurvey(
+      marker,
+      this.level.completedSurveys,
+      this.level.totalSurveys,
+      this.level.surveyPoints
+    );
   }
 
   openMap() {

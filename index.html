@@ -110,6 +110,7 @@
                 <span id="survey-code-badge" class="badge">S1</span>
                 <span id="survey-region-text" class="modal-sub">Southern Shore</span>
                 <span id="survey-elev-text" class="modal-sub">Elev: 0m</span>
+                <span id="survey-coords-text" class="modal-sub">Coord: (720, 650)</span>
               </div>
               <h2 id="survey-modal-title">South Pier Landing</h2>
               <p id="survey-terrain-type" class="terrain-subtitle">Coastal Sand &amp; Timber Pier</p>
@@ -125,6 +126,7 @@
                 <span class="risk-name">Steep Terrain</span>
                 <span id="risk-steep-level" class="risk-tag">LOW</span>
               </div>
+              <div class="risk-meter" aria-hidden="true"><span id="risk-steep-bar" class="risk-meter-fill"></span></div>
               <p id="risk-steep-detail" class="risk-detail"></p>
             </div>
             <div class="risk-item">
@@ -132,6 +134,7 @@
                 <span class="risk-name">Water Hazards</span>
                 <span id="risk-water-level" class="risk-tag">LOW</span>
               </div>
+              <div class="risk-meter" aria-hidden="true"><span id="risk-water-bar" class="risk-meter-fill"></span></div>
               <p id="risk-water-detail" class="risk-detail"></p>
             </div>
             <div class="risk-item">
@@ -139,6 +142,7 @@
                 <span class="risk-name">Unstable Ground</span>
                 <span id="risk-ground-level" class="risk-tag">LOW</span>
               </div>
+              <div class="risk-meter" aria-hidden="true"><span id="risk-ground-bar" class="risk-meter-fill"></span></div>
               <p id="risk-ground-detail" class="risk-detail"></p>
             </div>
             <div class="risk-item">
@@ -146,6 +150,7 @@
                 <span class="risk-name">Vegetation</span>
                 <span id="risk-veg-level" class="risk-tag">LOW</span>
               </div>
+              <div class="risk-meter" aria-hidden="true"><span id="risk-veg-bar" class="risk-meter-fill"></span></div>
               <p id="risk-veg-detail" class="risk-detail"></p>
             </div>
           </div>
@@ -155,7 +160,15 @@
           </div>
 
           <div class="modal-footer">
-            <span id="survey-progress-note" class="modal-sub">Surveys Logged: 1 / 5</span>
+            <div class="survey-nav-group">
+              <button id="btn-survey-prev" class="hud-btn" type="button" title="Previous logged station">
+                &larr; Prev
+              </button>
+              <span id="survey-progress-note" class="modal-sub">Surveys Logged: 1 / 5</span>
+              <button id="btn-survey-next" class="hud-btn" type="button" title="Next logged station">
+                Next &rarr;
+              </button>
+            </div>
             <div class="panel-actions">
               <button id="btn-survey-open-map" class="btn btn-secondary" type="button">
                 Open Map [M]

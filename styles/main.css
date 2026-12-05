@@ -510,6 +510,48 @@ body {
   color: var(--text-muted);
 }
 
+.risk-meter {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin: 0.08rem 0 0.12rem;
+}
+
+.risk-meter-fill {
+  display: block;
+  height: 100%;
+  width: 33%;
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.risk-meter-fill.risk-low {
+  width: 34%;
+  background: var(--accent-success);
+  border: none;
+}
+
+.risk-meter-fill.risk-moderate {
+  width: 67%;
+  background: var(--accent-amber);
+  border: none;
+}
+
+.risk-meter-fill.risk-high {
+  width: 100%;
+  background: var(--accent-danger);
+  border: none;
+}
+
+.survey-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
 .risk-tag {
   font-family: var(--font-mono);
   font-size: 0.66rem;

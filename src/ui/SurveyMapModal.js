@@ -17,6 +17,7 @@ export class SurveyMapModal {
     this.surveyCodeBadge = document.getElementById('survey-code-badge');
     this.surveyRegionText = document.getElementById('survey-region-text');
     this.surveyElevText = document.getElementById('survey-elev-text');
+    this.surveyCoordsText = document.getElementById('survey-coords-text');
     this.surveyTitle = document.getElementById('survey-modal-title');
     this.surveyTerrainType = document.getElementById('survey-terrain-type');
     this.surveyRiskBadge = document.getElementById('survey-risk-badge');
@@ -27,24 +28,30 @@ export class SurveyMapModal {
     this.riskEls = {
       steepTerrain: {
         level: document.getElementById('risk-steep-level'),
+        bar: document.getElementById('risk-steep-bar'),
         detail: document.getElementById('risk-steep-detail'),
       },
       waterHazards: {
         level: document.getElementById('risk-water-level'),
+        bar: document.getElementById('risk-water-bar'),
         detail: document.getElementById('risk-water-detail'),
       },
       unstableGround: {
         level: document.getElementById('risk-ground-level'),
+        bar: document.getElementById('risk-ground-bar'),
         detail: document.getElementById('risk-ground-detail'),
       },
       vegetation: {
         level: document.getElementById('risk-veg-level'),
+        bar: document.getElementById('risk-veg-bar'),
         detail: document.getElementById('risk-veg-detail'),
       },
     };
 
     this.btnSurveyClose = document.getElementById('btn-survey-close');
     this.btnSurveyOpenMap = document.getElementById('btn-survey-open-map');
+    this.btnSurveyPrev = document.getElementById('btn-survey-prev');
+    this.btnSurveyNext = document.getElementById('btn-survey-next');
 
     // Interactive map elements
     this.mapModal = document.getElementById('modal-map');
@@ -66,6 +73,10 @@ export class SurveyMapModal {
     this.selectedRouteId = null;
     this._latestLevel = null;
     this._latestPlayer = null;
+    this._activeSurveyPoints = [];
+    this._activeSurveyId = null;
+    this._surveyCompletedCount = 0;
+    this._surveyTotalCount = 0;
     this._onConfirmRoute = null;
   }
 
@@ -74,6 +85,8 @@ export class SurveyMapModal {
 
     this.btnSurveyClose?.addEventListener('click', onCloseModal);
     this.btnSurveyOpenMap?.addEventListener('click', onOpenMapFromSurvey);
+    this.btnSurveyPrev?.addEventListener('click', () => this.cycleSurveyStation(-1));
+    this.btnSurveyNext?.addEventListener('click', () => this.cycleSurveyStation(1));
     this.btnMapClose?.addEventListener('click', onCloseModal);
 
     this.mapCanvas?.addEventListener('click', (event) => this._handleMapClick(event));
@@ -99,14 +112,24 @@ export class SurveyMapModal {
     return this.activeModal !== null;
   }
 
-  openSurvey(marker, completedCount, totalCount) {
+  openSurvey(marker, completedCount, totalCount, surveyPoints = null) {
     this.activeModal = 'survey';
     this.surveyModal.classList.remove('hidden');
     this.mapModal.classList.add('hidden');
 
+    if (Array.isArray(surveyPoints)) {
+      this._activeSurveyPoints = surveyPoints;
+    }
+    this._activeSurveyId = marker.id;
+    this._surveyCompletedCount = completedCount;
+    this._surveyTotalCount = totalCount;
+
     this.surveyCodeBadge.textContent = marker.code;
     this.surveyRegionText.textContent = marker.region;
     this.surveyElevText.textContent = `Elev: ${marker.elevation}m`;
+    if (this.surveyCoordsText) {
+      this.surveyCoordsText.textContent = `Coord: (${Math.round(marker.x)}, ${Math.round(marker.y)})`;
+    }
     this.surveyTitle.textContent = marker.name;
     this.surveyTerrainType.textContent = marker.terrainType;
 
@@ -118,8 +141,30 @@ export class SurveyMapModal {
     for (const [key, refs] of Object.entries(this.riskEls)) {
       const data = marker.risks[key];
       this._applyRiskTag(refs.level, data.level, data.level);
+      if (refs.bar) {
+        refs.bar.classList.remove('risk-low', 'risk-moderate', 'risk-high');
+        refs.bar.classList.add(RISK_CLASS[data.level] || 'risk-low');
+      }
       refs.detail.textContent = data.detail;
     }
+
+    const completedList = this._activeSurveyPoints.filter((p) => p.completed);
+    const canCycle = completedList.length > 1;
+    if (this.btnSurveyPrev) this.btnSurveyPrev.disabled = !canCycle;
+    if (this.btnSurveyNext) this.btnSurveyNext.disabled = !canCycle;
+  }
+
+  cycleSurveyStation(step) {
+    const completedList = this._activeSurveyPoints.filter((p) => p.completed);
+    if (completedList.length <= 1) return;
+    const currentIdx = Math.max(0, completedList.findIndex((p) => p.id === this._activeSurveyId));
+    const nextIdx = (currentIdx + step + completedList.length) % completedList.length;
+    this.openSurvey(
+      completedList[nextIdx],
+      this._surveyCompletedCount,
+      this._surveyTotalCount,
+      this._activeSurveyPoints
+    );
   }
 
   openMap(level, player, focusPinId = null) {
