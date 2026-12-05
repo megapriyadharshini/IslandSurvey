@@ -153,6 +153,7 @@ export class Level {
       y,
       groundZ: Math.max(0, finalTerrain.elevation),
       inWater: finalTerrain.inWater,
+      zone: finalTerrain.zone,
     };
   }
 

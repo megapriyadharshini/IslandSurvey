@@ -16,22 +16,27 @@ export class Player {
 
     this.radius = 14;
     this.facing = 'down';
+    this.facingAngle = Math.PI / 2;
     this.animState = 'idle'; // 'idle' | 'walk' | 'run' | 'jump'
     this.animTimer = 0;
     this.stridePhase = 0;
 
     this.isGrounded = true;
     this.inWater = false;
+    this.terrainZone = 'dock';
+    this.justLandedHard = false;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
     this.squash = 1; // Vertical stretch/squash factor for jump & landing feel
 
     this.particles = [];
     this._dustCooldown = 0;
+    this._footprintSide = 1;
   }
 
   update(dt, input, level) {
     this.animTimer += dt;
+    this.justLandedHard = false;
 
     // 1. Read WASD + Arrow Key movement input
     let moveX = 0;
@@ -47,6 +52,7 @@ export class Player {
       moveX /= len;
       moveY /= len;
       this._updateFacing(moveX, moveY);
+      this.facingAngle = Math.atan2(moveY, moveX);
     }
 
     const isRunning =
@@ -88,7 +94,7 @@ export class Player {
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
       this.squash = 1.18; // Takeoff stretch
-      this._spawnBurst(this.inWater ? 'water' : 'dust', 6);
+      this._spawnBurst(this.inWater ? 'water' : this._terrainParticleKind(), 6);
     }
 
     // 4. Vertical gravity & horizontal collision resolution
@@ -110,12 +116,17 @@ export class Player {
     this.y = resolved.y;
     this.groundZ = resolved.groundZ;
     this.inWater = resolved.inWater;
+    if (resolved.zone) {
+      this.terrainZone = resolved.zone;
+    }
 
     // Ground landing check
     if (this.z <= this.groundZ) {
       if (!this.isGrounded && this.vz < -160) {
-        this.squash = 0.8; // Landing squash
-        this._spawnBurst(this.inWater ? 'water' : 'dust', 7);
+        const hardLanding = this.vz < -275;
+        this.squash = hardLanding ? 0.74 : 0.82; // Landing squash
+        this.justLandedHard = hardLanding;
+        this._spawnBurst(this.inWater ? 'water' : this._terrainParticleKind(), hardLanding ? 9 : 6);
       }
       this.z = this.groundZ;
       this.vz = 0;
@@ -141,19 +152,49 @@ export class Player {
       this.animState = 'idle';
     }
 
-    // Footstep dust / shallow-water ripple particles
+    // Footstep dust, sand prints, grass flecks, or shallow-water ripples
     this._dustCooldown -= dt;
     if (this.isGrounded && horizontalSpeed > 45 && this._dustCooldown <= 0) {
       if (this.inWater) {
         this._spawnParticle('water', this.x, this.y + 4);
         this._dustCooldown = isRunning ? 0.12 : 0.22;
-      } else if (isRunning) {
-        this._spawnParticle('dust', this.x, this.y + 5);
-        this._dustCooldown = 0.1;
+      } else {
+        if (this.terrainZone === 'sand') {
+          this._spawnFootprint();
+        }
+        if (isRunning || this.terrainZone === 'sand') {
+          this._spawnParticle(this._terrainParticleKind(), this.x, this.y + 5);
+        }
+        this._dustCooldown = isRunning ? 0.1 : 0.2;
       }
     }
 
     this._updateParticles(dt);
+  }
+
+  _terrainParticleKind() {
+    if (this.terrainZone === 'grass' || this.terrainZone === 'plateau') {
+      return 'leaf';
+    }
+    return 'dust';
+  }
+
+  _spawnFootprint() {
+    this._footprintSide *= -1;
+    const perpX = -Math.sin(this.facingAngle) * 4 * this._footprintSide;
+    const perpY = Math.cos(this.facingAngle) * 3 * this._footprintSide;
+    this.particles.push({
+      kind: 'footprint',
+      x: this.x + perpX,
+      y: this.y + 3 + perpY,
+      groundZ: this.groundZ,
+      vx: 0,
+      vy: 0,
+      angle: this.facingAngle,
+      life: 1.15,
+      maxLife: 1.15,
+      size: 3.2,
+    });
   }
 
   _updateFacing(mx, my) {
@@ -197,7 +238,7 @@ export class Player {
   }
 
   render(ctx) {
-    // 1. Ground particles (dust puffs / water ripples)
+    // 1. Ground particles (footprints, grass flecks, dust puffs, water ripples)
     for (const p of this.particles) {
       const t = 1 - p.life / p.maxLife;
       ctx.save();
@@ -207,6 +248,18 @@ export class Player {
         ctx.beginPath();
         ctx.ellipse(p.x, p.y - p.groundZ, p.size + t * 11, (p.size + t * 11) * 0.55, 0, 0, Math.PI * 2);
         ctx.stroke();
+      } else if (p.kind === 'footprint') {
+        ctx.translate(p.x, p.y - p.groundZ);
+        ctx.rotate(p.angle || 0);
+        ctx.fillStyle = `rgba(148, 118, 68, ${(1 - t) * 0.42})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === 'leaf') {
+        ctx.fillStyle = `rgba(102, 187, 85, ${(1 - t) * 0.72})`;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y - p.groundZ, p.size * 0.9, p.size * 0.45, t * 2, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         ctx.fillStyle = `rgba(235, 220, 185, ${(1 - t) * 0.55})`;
         ctx.beginPath();
@@ -461,9 +514,23 @@ export class Player {
     ctx.fill();
     ctx.stroke();
 
-    // Hatband
+    // Hatband + fluttering surveyor scarf tail when running
     ctx.fillStyle = '#0f766e';
     ctx.fillRect(-6.2, -33.5, 12.4, 2.4);
+
+    if (facing !== 'down') {
+      const flutter = isRunning
+        ? Math.sin(this.animTimer * 18) * 2.5
+        : Math.sin(this.animTimer * 4) * 0.9;
+      const tailDir = facing === 'right' ? -1 : facing === 'left' ? 1 : 0;
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tailDir * 4, -20);
+      ctx.quadraticCurveTo(tailDir * 9, -18 + flutter, tailDir * (isRunning ? 14 : 9), -15 + flutter);
+      ctx.stroke();
+    }
 
     ctx.restore();
 

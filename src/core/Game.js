@@ -253,6 +253,9 @@ export class Game {
         } else {
           this.level.update(dt);
           this.player.update(dt, this.input, this.level);
+          if (this.player.justLandedHard) {
+            this.camera.shake(2.5, 0.14);
+          }
           this.nearbyMarker = this.level.getNearbySurveyPoint(this.player.x, this.player.y);
           this.camera.setTargetZoom(this.nearbyMarker ? 1.04 : 1);
           this.camera.follow(this.player.x, this.player.y, dt, this.player.vx, this.player.vy);
