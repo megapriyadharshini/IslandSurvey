@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISLAND SURVEY (G0649)</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <main class="game-shell" aria-label="Island Survey Game">
+    <header class="game-header">
+      <div class="brand">
+        <span class="brand-code">G0649</span>
+        <h1>ISLAND SURVEY</h1>
+      </div>
+      <p class="subtitle">2D Environmental Exploration &amp; Route Assessment</p>
+    </header>
+
+    <section class="viewport-wrapper">
+      <!-- Logical 16:9 canvas (960x540) scaled responsively via CSS -->
+      <canvas id="game-canvas" width="960" height="540">
+        Your browser does not support HTML5 Canvas.
+      </canvas>
+
+      <!-- Heads-Up Display (visible while playing) -->
+      <div id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-group">
+          <div class="hud-pill">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-level" class="hud-value">1 / 2</span>
+          </div>
+          <div id="hud-surveys-pill" class="hud-pill hud-pill-progress">
+            <span class="hud-label">SURVEYS</span>
+            <span id="hud-surveys" class="hud-value">0 / 5</span>
+            <span class="hud-progress-track" aria-hidden="true">
+              <span id="hud-surveys-bar" class="hud-progress-fill"></span>
+            </span>
+          </div>
+          <button id="btn-map" class="hud-btn hud-btn-accent" type="button" title="Island Map (M)">
+            Map [M]
+          </button>
+        </div>
+
+        <div class="hud-group">
+          <div id="hud-timer-pill" class="hud-pill hidden">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value">--:--</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <button id="btn-pause" class="hud-btn" type="button" title="Pause (Esc / P)">
+            Pause
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Menu & Mission Briefing -->
+      <div id="screen-menu" class="overlay-screen">
+        <div class="panel panel-briefing">
+          <span class="badge">EXPEDITION BRIEFING // G0649</span>
+          <h2>ISLAND SURVEY</h2>
+          <p class="panel-desc">
+            Your team must reach <strong>North Horizon Overlook (S5)</strong> from
+            <strong>South Pier Landing (S1)</strong>. Before moving equipment,
+            explore the island to assess terrain hazards and pick the safest route.
+          </p>
+          <div class="briefing-steps">
+            <div class="briefing-step">
+              <span class="step-num">1</span>
+              <div>
+                <strong>Survey All 5 Sites</strong>
+                <span>Explore the island &amp; press <b>E</b> at each beacon to log risks.</span>
+              </div>
+            </div>
+            <div class="briefing-step">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Inspect Interactive Map</strong>
+                <span>Press <b>M</b> anytime to review surveyed locations &amp; hazards.</span>
+              </div>
+            </div>
+            <div class="briefing-step">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Select Safest Route</strong>
+                <span>After 5/5 surveys, choose the safest path to win Level 1.</span>
+              </div>
+            </div>
+          </div>
+          <div class="controls-preview">
+            <span><strong>Move:</strong> WASD / Arrow Keys &nbsp;|&nbsp; <strong>Run:</strong> Shift &nbsp;|&nbsp; <strong>Jump:</strong> Space</span>
+            <span><strong>Survey:</strong> E &nbsp;|&nbsp; <strong>Island Map:</strong> M &nbsp;|&nbsp; <strong>Pause:</strong> Esc / P</span>
+          </div>
+          <div class="panel-actions">
+            <button id="btn-start" class="btn btn-primary" type="button">
+              Start Expedition
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Survey Information Panel (opens when pressing E near a marker) -->
+      <div id="modal-survey" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="survey-modal-title">
+        <div class="modal-card survey-card">
+          <div class="modal-header">
+            <div>
+              <div class="modal-eyebrow">
+                <span id="survey-code-badge" class="badge">S1</span>
+                <span id="survey-region-text" class="modal-sub">Southern Shore</span>
+                <span id="survey-elev-text" class="modal-sub">Elev: 0m</span>
+              </div>
+              <h2 id="survey-modal-title">South Pier Landing</h2>
+              <p id="survey-terrain-type" class="terrain-subtitle">Coastal Sand &amp; Timber Pier</p>
+            </div>
+            <span id="survey-risk-badge" class="risk-pill risk-low">LOW RISK</span>
+          </div>
+
+          <p id="survey-summary-text" class="survey-summary"></p>
+
+          <div class="risk-grid">
+            <div class="risk-item">
+              <div class="risk-item-head">
+                <span class="risk-name">Steep Terrain</span>
+                <span id="risk-steep-level" class="risk-tag">LOW</span>
+              </div>
+              <p id="risk-steep-detail" class="risk-detail"></p>
+            </div>
+            <div class="risk-item">
+              <div class="risk-item-head">
+                <span class="risk-name">Water Hazards</span>
+                <span id="risk-water-level" class="risk-tag">LOW</span>
+              </div>
+              <p id="risk-water-detail" class="risk-detail"></p>
+            </div>
+            <div class="risk-item">
+              <div class="risk-item-head">
+                <span class="risk-name">Unstable Ground</span>
+                <span id="risk-ground-level" class="risk-tag">LOW</span>
+              </div>
+              <p id="risk-ground-detail" class="risk-detail"></p>
+            </div>
+            <div class="risk-item">
+              <div class="risk-item-head">
+                <span class="risk-name">Vegetation</span>
+                <span id="risk-veg-level" class="risk-tag">LOW</span>
+              </div>
+              <p id="risk-veg-detail" class="risk-detail"></p>
+            </div>
+          </div>
+
+          <div class="survey-hint-box">
+            <strong>Route Note:</strong> <span id="survey-route-hint"></span>
+          </div>
+
+          <div class="modal-footer">
+            <span id="survey-progress-note" class="modal-sub">Surveys Logged: 1 / 5</span>
+            <div class="panel-actions">
+              <button id="btn-survey-open-map" class="btn btn-secondary" type="button">
+                Open Map [M]
+              </button>
+              <button id="btn-survey-close" class="btn btn-primary" type="button">
+                Continue Exploring [E]
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Island Map & Route Selection Modal -->
+      <div id="modal-map" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">
+        <div class="modal-card map-card">
+          <div class="modal-header map-header">
+            <div>
+              <span class="badge">EXPEDITION CARTOGRAPHY</span>
+              <h2 id="map-modal-title">Interactive Island Map</h2>
+            </div>
+            <div class="map-header-actions">
+              <span id="map-survey-status" class="modal-sub">0 / 5 Surveys Completed</span>
+              <button id="btn-map-close" class="hud-btn" type="button" title="Close Map (M / Esc)">
+                Close [Esc]
+              </button>
+            </div>
+          </div>
+
+          <div class="map-layout">
+            <div class="map-canvas-col">
+              <canvas id="island-map-canvas" width="440" height="260"></canvas>
+              <div class="map-legend">
+                <span><i class="dot dot-you"></i> Explorer</span>
+                <span><i class="dot dot-done"></i> Surveyed</span>
+                <span><i class="dot dot-todo"></i> Unsurveyed</span>
+                <span class="legend-tip">Click pins to inspect</span>
+              </div>
+            </div>
+
+            <div class="map-side-col">
+              <div id="map-site-inspector" class="inspector-box">
+                <div class="inspector-head">
+                  <strong id="inspector-title">Select a Survey Pin</strong>
+                  <span id="inspector-risk" class="risk-tag hidden">LOW</span>
+                </div>
+                <p id="inspector-body" class="inspector-body">
+                  Click any survey marker (S1–S5) on the island map to review collected environmental risks.
+                </p>
+              </div>
+
+              <div class="routes-box">
+                <div class="routes-head">
+                  <strong>Safest Route Selection</strong>
+                  <span id="routes-lock-badge" class="route-lock">Locked (0/5)</span>
+                </div>
+                <div id="route-list" class="route-list"></div>
+                <button id="btn-confirm-route" class="btn btn-primary btn-full" type="button" disabled>
+                  Complete All 5 Surveys First
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Screen -->
+      <div id="screen-pause" class="overlay-screen hidden">
+        <div class="panel">
+          <span class="badge">EXPEDITION PAUSED</span>
+          <h2>Field Notes Paused</h2>
+          <p class="panel-desc">
+            Review the interactive island map with <strong>M</strong> once resumed, or continue surveying beacons with <strong>E</strong>.
+          </p>
+          <div class="panel-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">
+              Resume
+            </button>
+            <button id="btn-restart" class="btn btn-secondary" type="button">
+              Return to Main Menu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Win Screen -->
+      <div id="screen-win" class="overlay-screen hidden">
+        <div class="panel panel-outcome">
+          <span class="badge badge-success">LEVEL 1 COMPLETE // SAFE ROUTE VERIFIED</span>
+          <h2 id="win-title">Expedition Succeeded</h2>
+          <p id="win-reason" class="outcome-explanation"></p>
+          <div id="win-summary" class="score-breakdown">Final Score: 0</div>
+          <div class="panel-actions">
+            <button id="btn-win-replay" class="btn btn-secondary" type="button">
+              Replay Island
+            </button>
+            <button id="btn-win-menu" class="btn btn-primary" type="button">
+              Main Menu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lose Screen -->
+      <div id="screen-lose" class="overlay-screen hidden">
+        <div class="panel panel-outcome">
+          <span class="badge badge-danger">ROUTE HAZARD FAILURE</span>
+          <h2 id="lose-title">Expedition Aborted</h2>
+          <p id="lose-summary" class="outcome-explanation">Reason: Hazard or timeout.</p>
+          <div id="lose-score" class="score-breakdown">Score Earned: 0</div>
+          <div class="panel-actions">
+            <button id="btn-lose-retry" class="btn btn-primary" type="button">
+              Retry Expedition
+            </button>
+            <button id="btn-lose-menu" class="btn btn-secondary" type="button">
+              Main Menu
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
