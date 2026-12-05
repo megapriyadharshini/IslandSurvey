@@ -72,6 +72,7 @@ export class SurveyMapModal {
 
     this.activeModal = null; // null | 'survey' | 'map'
     this.selectedPinId = null;
+    this.hoveredPinId = null;
     this.selectedRouteId = null;
     this._latestLevel = null;
     this._latestPlayer = null;
@@ -92,6 +93,16 @@ export class SurveyMapModal {
     this.btnMapClose?.addEventListener('click', onCloseModal);
 
     this.mapCanvas?.addEventListener('click', (event) => this._handleMapClick(event));
+    this.mapCanvas?.addEventListener('mousemove', (event) => this._handleMapHover(event));
+    this.mapCanvas?.addEventListener('mouseleave', () => {
+      if (this.hoveredPinId !== null) {
+        this.hoveredPinId = null;
+        if (this.mapCanvas) this.mapCanvas.style.cursor = 'pointer';
+        if (this._latestLevel && this.activeModal === 'map') {
+          this._drawMiniMap(this._latestLevel, this._latestPlayer);
+        }
+      }
+    });
     this.routeListEl?.addEventListener('click', (event) => this._handleRouteClick(event));
     this.btnConfirmRoute?.addEventListener('click', () => {
       if (this._latestLevel?.allSurveysCompleted && this.selectedRouteId && this._onConfirmRoute) {
@@ -315,11 +326,12 @@ export class SurveyMapModal {
       .join('');
   }
 
-  _handleMapClick(event) {
+  _findPinNearMouse(event) {
     const level = this._latestLevel;
-    if (!level) return;
+    if (!level || !this.mapCanvas) return null;
 
     const rect = this.mapCanvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
     const scaleX = this.mapCanvas.width / rect.width;
     const scaleY = this.mapCanvas.height / rect.height;
     const mx = (event.clientX - rect.left) * scaleX;
@@ -328,7 +340,7 @@ export class SurveyMapModal {
     const mapScaleX = this.mapCanvas.width / CONFIG.WORLD_WIDTH;
     const mapScaleY = this.mapCanvas.height / CONFIG.WORLD_HEIGHT;
 
-    let clicked = null;
+    let match = null;
     let bestDist = 20;
     for (const marker of level.surveyPoints) {
       const px = marker.x * mapScaleX;
@@ -336,10 +348,28 @@ export class SurveyMapModal {
       const dist = Math.hypot(mx - px, my - py);
       if (dist <= bestDist) {
         bestDist = dist;
-        clicked = marker;
+        match = marker;
       }
     }
+    return match;
+  }
 
+  _handleMapHover(event) {
+    const hovered = this._findPinNearMouse(event);
+    const nextId = hovered ? hovered.id : null;
+    if (nextId !== this.hoveredPinId) {
+      this.hoveredPinId = nextId;
+      if (this.mapCanvas) {
+        this.mapCanvas.style.cursor = hovered ? 'pointer' : 'default';
+      }
+      if (this._latestLevel && this.activeModal === 'map') {
+        this._drawMiniMap(this._latestLevel, this._latestPlayer);
+      }
+    }
+  }
+
+  _handleMapClick(event) {
+    const clicked = this._findPinNearMouse(event);
     if (clicked) {
       this.selectedPinId = clicked.id;
       this._refreshMapUI();
@@ -445,17 +475,20 @@ export class SurveyMapModal {
     }
 
     // Survey pins
+    let hoveredMarker = null;
     for (const marker of level.surveyPoints) {
       const mx = marker.x * sx;
       const my = marker.y * sy;
       const isSelected = this.selectedPinId === marker.id;
+      const isHovered = this.hoveredPinId === marker.id;
+      if (isHovered) hoveredMarker = marker;
 
       ctx.save();
-      if (isSelected) {
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
+      if (isSelected || isHovered) {
+        ctx.strokeStyle = isSelected ? '#ffffff' : 'rgba(45, 212, 191, 0.9)';
+        ctx.lineWidth = isSelected ? 2 : 1.6;
         ctx.beginPath();
-        ctx.arc(mx, my, 12, 0, Math.PI * 2);
+        ctx.arc(mx, my, isSelected ? 12 : 11, 0, Math.PI * 2);
         ctx.stroke();
       }
 
@@ -475,10 +508,23 @@ export class SurveyMapModal {
       ctx.restore();
     }
 
-    // Live explorer position
+    // Live explorer position & heading cone
     if (player) {
       const px = player.x * sx;
       const py = player.y * sy;
+      const angle = typeof player.facingAngle === 'number' ? player.facingAngle : Math.PI / 2;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.fillStyle = 'rgba(45, 212, 191, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(15, -6);
+      ctx.lineTo(15, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
       ctx.save();
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = COLORS.ACCENT_TEAL;
@@ -489,5 +535,84 @@ export class SurveyMapModal {
       ctx.stroke();
       ctx.restore();
     }
+
+    // Cartographic Compass Rose (top-right) & Scale Bar (bottom-left)
+    this._drawMapCartography(ctx, w, h);
+
+    // Hover pin tooltip
+    if (hoveredMarker) {
+      const hx = Math.max(72, Math.min(w - 72, hoveredMarker.x * sx));
+      const hy = Math.max(24, hoveredMarker.y * sy - 16);
+      const tip = `${hoveredMarker.code}: ${hoveredMarker.name}`;
+      ctx.save();
+      ctx.font = '600 10px "Segoe UI", sans-serif';
+      const tw = ctx.measureText(tip).width + 14;
+      ctx.fillStyle = 'rgba(8, 19, 27, 0.92)';
+      ctx.strokeStyle = COLORS.ACCENT_TEAL;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(hx - tw / 2, hy - 18, tw, 18, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = COLORS.TEXT_LIGHT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tip, hx, hy - 9);
+      ctx.restore();
+    }
+  }
+
+  _drawMapCartography(ctx, w, h) {
+    ctx.save();
+    // Compass rose
+    const cx = w - 24;
+    const cy = 24;
+    ctx.fillStyle = 'rgba(8, 19, 27, 0.72)';
+    ctx.strokeStyle = 'rgba(116, 198, 212, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = COLORS.ACCENT_TEAL;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 11);
+    ctx.lineTo(cx - 3.5, cy);
+    ctx.lineTo(cx + 3.5, cy);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.TEXT_MUTED;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 11);
+    ctx.lineTo(cx - 3.5, cy);
+    ctx.lineTo(cx + 3.5, cy);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.TEXT_LIGHT;
+    ctx.font = '700 7.5px "Consolas", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('N', cx, cy - 19);
+
+    // Scale bar (bottom-left)
+    const bx = 12;
+    const by = h - 14;
+    const barW = 46;
+    ctx.strokeStyle = 'rgba(234, 246, 248, 0.8)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(bx, by - 4);
+    ctx.lineTo(bx, by);
+    ctx.lineTo(bx + barW, by);
+    ctx.lineTo(bx + barW, by - 4);
+    ctx.stroke();
+    ctx.fillStyle = COLORS.TEXT_MUTED;
+    ctx.font = '600 8px "Consolas", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('150m', bx + 2, by - 7);
+    ctx.restore();
   }
 }
