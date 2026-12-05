@@ -1011,7 +1011,55 @@ body {
   display: none !important;
 }
 
-/* Responsive adjustments for smaller viewports */
+/* Focus rings & subtle overlay entrance transitions */
+button:focus-visible,
+.hud-btn:focus-visible,
+.btn:focus-visible,
+.route-option:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
+}
+
+.overlay-screen {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(45, 212, 191, 0.35) transparent;
+}
+
+.overlay-screen:not(.hidden) .panel,
+.overlay-screen:not(.hidden) .modal-card {
+  animation: panelReveal 0.18s ease-out;
+}
+
+@keyframes panelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive adjustments for tablet, mobile, and short landscape viewports */
+@media (max-width: 880px) {
+  .hud {
+    flex-wrap: wrap;
+    top: 0.45rem;
+    left: 0.45rem;
+    right: 0.45rem;
+  }
+
+  .hud-group {
+    flex-wrap: wrap;
+  }
+
+  .hud-pill-zone,
+  .hud-station-pips {
+    display: none;
+  }
+}
+
 @media (max-width: 780px) {
   .viewport-wrapper {
     aspect-ratio: auto;
@@ -1020,7 +1068,54 @@ body {
 
   .briefing-steps,
   .risk-grid,
-  .map-layout {
+  .map-layout,
+  .help-grid {
     grid-template-columns: 1fr;
+  }
+
+  .outcome-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  body {
+    padding: 0.5rem;
+  }
+
+  .game-header h1 {
+    font-size: 1.05rem;
+  }
+
+  .subtitle {
+    font-size: 0.76rem;
+  }
+
+  .panel,
+  .modal-card {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .hud-pill {
+    padding: 0.28rem 0.5rem;
+  }
+
+  .hud-btn {
+    padding: 0.3rem 0.56rem;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-height: 640px) {
+  body {
+    padding: 0.45rem;
+  }
+
+  .game-shell {
+    gap: 0.4rem;
+  }
+
+  .overlay-screen {
+    padding: 0.5rem;
   }
 }
