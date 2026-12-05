@@ -246,3 +246,280 @@ export function renderAmbientBreeze(ctx, time) {
   ctx.restore();
 }
 
+/**
+ * Renders faceted boulders (with moss/crack detail), low rocks, and lagoon stepping stones.
+ */
+export function drawRockProp(ctx, rock) {
+  ctx.save();
+  ctx.translate(rock.x, rock.y);
+
+  if (rock.variant === 'stepping') {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(2, 3, rock.radius, rock.radius * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.ROCK_MID;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rock.radius, rock.radius * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.ROCK_LIGHT;
+    ctx.beginPath();
+    ctx.ellipse(-3, -2, rock.radius * 0.6, rock.radius * 0.35, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(220, 252, 255, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rock.radius + 1.5, rock.radius * 0.74, 0, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  const r = rock.radius;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+  ctx.beginPath();
+  ctx.ellipse(3, 6, r * 1.05, r * 0.65, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = COLORS.ROCK_DARK;
+  ctx.beginPath();
+  ctx.moveTo(-r, 2);
+  ctx.lineTo(-r * 0.7, -r * 0.72);
+  ctx.lineTo(r * 0.15, -r * 0.92);
+  ctx.lineTo(r * 0.92, -r * 0.35);
+  ctx.lineTo(r, 4);
+  ctx.quadraticCurveTo(0, r * 0.55, -r, 2);
+  ctx.fill();
+
+  ctx.fillStyle = COLORS.ROCK_MID;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.8, 0);
+  ctx.lineTo(-r * 0.55, -r * 0.62);
+  ctx.lineTo(r * 0.12, -r * 0.78);
+  ctx.lineTo(r * 0.52, -r * 0.15);
+  ctx.lineTo(-r * 0.1, r * 0.2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Facet highlight & fissure crack on large boulders
+  ctx.fillStyle = COLORS.ROCK_LIGHT;
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.25, -r * 0.42, r * 0.32, r * 0.16, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (rock.variant === 'boulder') {
+    ctx.strokeStyle = 'rgba(30, 41, 59, 0.48)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.08, -r * 0.62);
+    ctx.lineTo(r * 0.2, -r * 0.18);
+    ctx.lineTo(r * 0.45, -r * 0.02);
+    ctx.stroke();
+
+    // Moss patch
+    ctx.fillStyle = 'rgba(70, 138, 77, 0.65)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.45, -r * 0.18, r * 0.22, r * 0.12, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Renders swaying flowering coastal shrubs and tropical ferns.
+ */
+export function drawBushProp(ctx, bush, time) {
+  const sway = Math.sin(time * 2 + bush.seed) * 1.4;
+  const r = bush.radius;
+
+  ctx.save();
+  ctx.translate(bush.x, bush.y);
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(2, 5, r * 1.05, r * 0.62, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = COLORS.LEAF_DARK;
+  ctx.beginPath();
+  ctx.arc(-r * 0.45, -2, r * 0.62, 0, Math.PI * 2);
+  ctx.arc(r * 0.45, -1, r * 0.6, 0, Math.PI * 2);
+  ctx.arc(0, -r * 0.38, r * 0.7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = COLORS.LEAF_MID;
+  ctx.beginPath();
+  ctx.arc(-r * 0.35 + sway * 0.4, -5, r * 0.5, 0, Math.PI * 2);
+  ctx.arc(r * 0.35 + sway * 0.4, -4, r * 0.48, 0, Math.PI * 2);
+  ctx.arc(sway * 0.6, -r * 0.48, r * 0.56, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = COLORS.LEAF_LIGHT;
+  ctx.beginPath();
+  ctx.arc(-r * 0.12 + sway, -r * 0.52, r * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (bush.hasFlowers) {
+    for (const [fx, fy] of [
+      [-r * 0.38, -6],
+      [r * 0.32, -9],
+      [2, -r * 0.62],
+    ]) {
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(fx + sway * 0.5, fy, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(fx + sway * 0.5, fy, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Renders segmented coconut palm trunks or sturdy banyan trunks.
+ */
+export function drawTreeTrunkProp(ctx, tree, time) {
+  const s = tree.scale;
+  const sway = Math.sin(time * 1.6 + tree.seed) * (tree.variant === 'banyan' ? 1.2 : 3);
+  const topX = tree.lean * 45 * s + sway;
+  const topY = (tree.variant === 'banyan' ? -54 : -66) * s;
+
+  ctx.save();
+  ctx.translate(tree.x, tree.y);
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(14 * s, 4, (tree.variant === 'banyan' ? 28 : 24) * s, 10 * s, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = COLORS.TRUNK_DARK;
+  ctx.lineWidth = (tree.variant === 'banyan' ? 14 : 11) * s;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(topX * 0.45, topY * 0.5, topX, topY);
+  ctx.stroke();
+
+  ctx.strokeStyle = COLORS.TRUNK_LIGHT;
+  ctx.lineWidth = (tree.variant === 'banyan' ? 9 : 7) * s;
+  ctx.beginPath();
+  ctx.moveTo(-1, -1);
+  ctx.quadraticCurveTo(topX * 0.45 - 1, topY * 0.5, topX - 1, topY);
+  ctx.stroke();
+
+  // Bark ring notches along palm trunks
+  if (tree.variant !== 'banyan') {
+    ctx.strokeStyle = 'rgba(72, 44, 22, 0.45)';
+    ctx.lineWidth = 1.4;
+    for (let t = 0.2; t <= 0.85; t += 0.16) {
+      const omt = 1 - t;
+      const bx = 2 * omt * t * (topX * 0.45) + t * t * topX;
+      const by = 2 * omt * t * (topY * 0.5) + t * t * topY;
+      ctx.beginPath();
+      ctx.moveTo(bx - 4 * s, by);
+      ctx.lineTo(bx + 4 * s, by + 1);
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Renders swaying palm fronds or layered banyan foliage canopies with player fade.
+ */
+export function drawTreeCanopyProp(ctx, tree, player, time) {
+  const s = tree.scale;
+  const isBanyan = tree.variant === 'banyan';
+  const sway = Math.sin(time * 1.6 + tree.seed) * (isBanyan ? 1.2 : 3);
+  const topX = tree.x + tree.lean * 45 * s + sway;
+  const topY = tree.y - (isBanyan ? 54 : 66) * s;
+
+  const distToPlayer = Math.hypot(player.x - topX, player.y - topY);
+  const alpha = distToPlayer < 48 * s ? 0.52 : 1;
+
+  ctx.save();
+  ctx.translate(topX, topY);
+  ctx.globalAlpha = alpha;
+
+  if (isBanyan) {
+    const breeze = Math.sin(time * 1.4 + tree.seed) * 1.8;
+    ctx.fillStyle = COLORS.LEAF_DARK;
+    for (const [cx, cy, cr] of [
+      [-18 * s, 2 * s, 21 * s],
+      [18 * s, 3 * s, 20 * s],
+      [0, -10 * s, 24 * s],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = COLORS.LEAF_MID;
+    for (const [cx, cy, cr] of [
+      [-14 * s + breeze * 0.4, -3 * s, 17 * s],
+      [14 * s + breeze * 0.4, -2 * s, 16 * s],
+      [breeze * 0.6, -13 * s, 19 * s],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = COLORS.LEAF_LIGHT;
+    ctx.beginPath();
+    ctx.arc(-4 * s + breeze, -14 * s, 11 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  // Coconut cluster
+  ctx.fillStyle = '#5c3a1e';
+  for (const [cx, cy] of [
+    [-4 * s, 4 * s],
+    [4 * s, 4 * s],
+    [0, 7 * s],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4.2 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Feathered palm fronds
+  const frondCount = 6;
+  for (let i = 0; i < frondCount; i++) {
+    const baseAngle = (i / frondCount) * Math.PI * 2 + tree.seed * 0.3;
+    const frondSway = Math.sin(time * 2.1 + tree.seed + i) * 0.08;
+    ctx.save();
+    ctx.rotate(baseAngle + frondSway);
+
+    ctx.fillStyle = i % 2 === 0 ? COLORS.LEAF_MID : COLORS.LEAF_DARK;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(22 * s, -12 * s, 44 * s, 4 * s);
+    ctx.quadraticCurveTo(22 * s, 4 * s, 0, 2 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.LEAF_LIGHT;
+    ctx.beginPath();
+    ctx.moveTo(2 * s, 0);
+    ctx.quadraticCurveTo(20 * s, -9 * s, 38 * s, 1 * s);
+    ctx.quadraticCurveTo(18 * s, -2 * s, 2 * s, 0);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+

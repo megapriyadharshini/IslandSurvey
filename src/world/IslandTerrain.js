@@ -82,16 +82,16 @@ export function createTropicalIslandData() {
     { x: 465, y: 210, scale: 1.1, lean: -0.1, seed: 3.7 },
     { x: 280, y: 440, scale: 1.0, lean: -0.2, seed: 4.2 },
     { x: 345, y: 525, scale: 0.92, lean: 0.16, seed: 5.5 },
-    { x: 445, y: 590, scale: 1.08, lean: -0.12, seed: 6.1 },
+    { x: 445, y: 590, scale: 1.08, lean: -0.12, seed: 6.1, variant: 'banyan' },
     { x: 575, y: 635, scale: 0.95, lean: 0.2, seed: 0.8 },
-    { x: 855, y: 615, scale: 1.04, lean: -0.15, seed: 2.9 },
+    { x: 855, y: 615, scale: 1.04, lean: -0.15, seed: 2.9, variant: 'banyan' },
     { x: 935, y: 645, scale: 0.9, lean: 0.18, seed: 4.9 },
     { x: 1095, y: 565, scale: 1.05, lean: 0.22, seed: 1.9 },
-    { x: 1145, y: 430, scale: 1.12, lean: 0.15, seed: 3.1 },
+    { x: 1145, y: 430, scale: 1.12, lean: 0.15, seed: 3.1, variant: 'banyan' },
     { x: 1095, y: 300, scale: 0.96, lean: -0.14, seed: 5.2 },
     { x: 965, y: 215, scale: 1.05, lean: 0.12, seed: 6.4 },
     { x: 830, y: 170, scale: 0.92, lean: -0.17, seed: 0.4 },
-    { x: 590, y: 165, scale: 1.0, lean: 0.11, seed: 2.1 },
+    { x: 590, y: 165, scale: 1.0, lean: 0.11, seed: 2.1, variant: 'banyan' },
     { x: 645, y: 345, scale: 0.94, lean: -0.12, seed: 3.9 }, // Plateau palm
     { x: 825, y: 415, scale: 1.0, lean: 0.16, seed: 4.7 }, // Plateau palm
   ];

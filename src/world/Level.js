@@ -1,5 +1,11 @@
 import { COLORS, CONFIG } from '../core/Config.js';
 import {
+  drawBushProp,
+  drawRockProp,
+  drawTreeCanopyProp,
+  drawTreeTrunkProp,
+} from './EnvironmentRenderer.js';
+import {
   createTropicalIslandData,
   renderIslandGround,
   sampleIslandTerrain,
@@ -236,107 +242,11 @@ export class Level {
   }
 
   _drawRock(ctx, rock) {
-    ctx.save();
-    ctx.translate(rock.x, rock.y);
-
-    if (rock.variant === 'stepping') {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-      ctx.beginPath();
-      ctx.ellipse(2, 3, rock.radius, rock.radius * 0.68, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = COLORS.ROCK_MID;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rock.radius, rock.radius * 0.68, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = COLORS.ROCK_LIGHT;
-      ctx.beginPath();
-      ctx.ellipse(-3, -2, rock.radius * 0.6, rock.radius * 0.35, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      return;
-    }
-
-    const r = rock.radius;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-    ctx.beginPath();
-    ctx.ellipse(3, 6, r * 1.05, r * 0.65, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = COLORS.ROCK_DARK;
-    ctx.beginPath();
-    ctx.moveTo(-r, 2);
-    ctx.lineTo(-r * 0.7, -r * 0.72);
-    ctx.lineTo(r * 0.15, -r * 0.92);
-    ctx.lineTo(r * 0.92, -r * 0.35);
-    ctx.lineTo(r, 4);
-    ctx.quadraticCurveTo(0, r * 0.55, -r, 2);
-    ctx.fill();
-
-    ctx.fillStyle = COLORS.ROCK_MID;
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.8, 0);
-    ctx.lineTo(-r * 0.55, -r * 0.62);
-    ctx.lineTo(r * 0.12, -r * 0.78);
-    ctx.lineTo(r * 0.52, -r * 0.15);
-    ctx.lineTo(-r * 0.1, r * 0.2);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = COLORS.ROCK_LIGHT;
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.25, -r * 0.4, r * 0.3, r * 0.16, -0.3, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    drawRockProp(ctx, rock);
   }
 
   _drawBush(ctx, bush) {
-    const sway = Math.sin(this.time * 2 + bush.seed) * 1.4;
-    const r = bush.radius;
-
-    ctx.save();
-    ctx.translate(bush.x, bush.y);
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(2, 5, r * 1.05, r * 0.62, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = COLORS.LEAF_DARK;
-    ctx.beginPath();
-    ctx.arc(-r * 0.45, -2, r * 0.62, 0, Math.PI * 2);
-    ctx.arc(r * 0.45, -1, r * 0.6, 0, Math.PI * 2);
-    ctx.arc(0, -r * 0.38, r * 0.7, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = COLORS.LEAF_MID;
-    ctx.beginPath();
-    ctx.arc(-r * 0.35 + sway * 0.4, -5, r * 0.5, 0, Math.PI * 2);
-    ctx.arc(r * 0.35 + sway * 0.4, -4, r * 0.48, 0, Math.PI * 2);
-    ctx.arc(sway * 0.6, -r * 0.48, r * 0.56, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = COLORS.LEAF_LIGHT;
-    ctx.beginPath();
-    ctx.arc(-r * 0.12 + sway, -r * 0.52, r * 0.34, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (bush.hasFlowers) {
-      ctx.fillStyle = '#fb7185';
-      for (const [fx, fy] of [
-        [-r * 0.38, -6],
-        [r * 0.32, -9],
-        [2, -r * 0.62],
-      ]) {
-        ctx.beginPath();
-        ctx.arc(fx + sway * 0.5, fy, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    ctx.restore();
+    drawBushProp(ctx, bush, this.time);
   }
 
   _drawSurveyMarker(ctx, marker) {
@@ -391,86 +301,10 @@ export class Level {
   }
 
   _drawPalmTrunk(ctx, tree) {
-    const s = tree.scale;
-    const sway = Math.sin(this.time * 1.6 + tree.seed) * 3;
-    const topX = tree.lean * 45 * s + sway;
-    const topY = -66 * s;
-
-    ctx.save();
-    ctx.translate(tree.x, tree.y);
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
-    ctx.beginPath();
-    ctx.ellipse(14 * s, 4, 24 * s, 10 * s, 0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = COLORS.TRUNK_DARK;
-    ctx.lineWidth = 11 * s;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(topX * 0.45, topY * 0.5, topX, topY);
-    ctx.stroke();
-
-    ctx.strokeStyle = COLORS.TRUNK_LIGHT;
-    ctx.lineWidth = 7 * s;
-    ctx.beginPath();
-    ctx.moveTo(-1, -1);
-    ctx.quadraticCurveTo(topX * 0.45 - 1, topY * 0.5, topX - 1, topY);
-    ctx.stroke();
-
-    ctx.restore();
+    drawTreeTrunkProp(ctx, tree, this.time);
   }
 
   _drawPalmCanopy(ctx, tree, player) {
-    const s = tree.scale;
-    const sway = Math.sin(this.time * 1.6 + tree.seed) * 3;
-    const topX = tree.x + tree.lean * 45 * s + sway;
-    const topY = tree.y - 66 * s;
-
-    const distToPlayer = Math.hypot(player.x - topX, player.y - topY);
-    const alpha = distToPlayer < 46 * s ? 0.55 : 1;
-
-    ctx.save();
-    ctx.translate(topX, topY);
-    ctx.globalAlpha = alpha;
-
-    ctx.fillStyle = '#5c3a1e';
-    for (const [cx, cy] of [
-      [-4 * s, 4 * s],
-      [4 * s, 4 * s],
-      [0, 7 * s],
-    ]) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, 4.2 * s, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const frondCount = 6;
-    for (let i = 0; i < frondCount; i++) {
-      const baseAngle = (i / frondCount) * Math.PI * 2 + tree.seed * 0.3;
-      const frondSway = Math.sin(this.time * 2.1 + tree.seed + i) * 0.08;
-      ctx.save();
-      ctx.rotate(baseAngle + frondSway);
-
-      ctx.fillStyle = i % 2 === 0 ? COLORS.LEAF_MID : COLORS.LEAF_DARK;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(22 * s, -12 * s, 44 * s, 4 * s);
-      ctx.quadraticCurveTo(22 * s, 4 * s, 0, 2 * s);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = COLORS.LEAF_LIGHT;
-      ctx.beginPath();
-      ctx.moveTo(2 * s, 0);
-      ctx.quadraticCurveTo(20 * s, -9 * s, 38 * s, 1 * s);
-      ctx.quadraticCurveTo(18 * s, -2 * s, 2 * s, 0);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    ctx.restore();
+    drawTreeCanopyProp(ctx, tree, player, this.time);
   }
 }
