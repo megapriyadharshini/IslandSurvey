@@ -50,6 +50,7 @@ export class HUD {
     this.buttons = {
       start: document.getElementById('btn-start'),
       map: document.getElementById('btn-map'),
+      help: document.getElementById('btn-help'),
       pause: document.getElementById('btn-pause'),
       resume: document.getElementById('btn-resume'),
       pauseRetry: document.getElementById('btn-pause-retry'),
@@ -61,9 +62,10 @@ export class HUD {
     };
   }
 
-  bindActions({ onStart, onOpenMap, onPause, onResume, onRetry, onReturnToMenu }) {
+  bindActions({ onStart, onOpenMap, onToggleHelp, onPause, onResume, onRetry, onReturnToMenu }) {
     this.buttons.start?.addEventListener('click', onStart);
     this.buttons.map?.addEventListener('click', onOpenMap);
+    this.buttons.help?.addEventListener('click', onToggleHelp);
     this.buttons.pause?.addEventListener('click', onPause);
     this.buttons.resume?.addEventListener('click', onResume);
     this.buttons.pauseRetry?.addEventListener('click', onRetry);

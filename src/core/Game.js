@@ -56,6 +56,7 @@ export class Game {
     this.hud.bindActions({
       onStart: () => this.startNewExpedition(),
       onOpenMap: () => this.toggleMap(),
+      onToggleHelp: () => this.toggleHelp(),
       onPause: () => this.pause(),
       onResume: () => this.resume(),
       onRetry: () => this.startNewExpedition(),
@@ -140,6 +141,16 @@ export class Game {
       this.closeActiveModal();
     } else {
       this.openMap();
+    }
+  }
+
+  toggleHelp() {
+    if (this.state !== GAME_STATES.PLAYING) return;
+    if (this.modals.activeModal === 'help') {
+      this.closeActiveModal();
+    } else {
+      this.input.clear();
+      this.modals.openHelp();
     }
   }
 
@@ -251,6 +262,9 @@ export class Game {
   update(dt) {
     if (this.state === GAME_STATES.MENU) {
       this.level.update(dt);
+      if (this.input.wasAnyJustPressed(['Enter', 'Space'])) {
+        this.startNewExpedition();
+      }
     } else if (this.state === GAME_STATES.PAUSED) {
       if (this.input.wasJustPressed('Escape') || this.input.wasJustPressed('KeyP')) {
         this.resume();
@@ -261,20 +275,44 @@ export class Game {
         this.level.update(dt);
         if (this.input.wasJustPressed('Escape')) {
           this.closeActiveModal();
+        } else if (this.modals.activeModal === 'help') {
+          if (this.input.wasJustPressed('KeyH')) {
+            this.closeActiveModal();
+          }
         } else if (this.modals.activeModal === 'survey') {
           if (this.input.wasJustPressed('KeyE')) {
             this.closeActiveModal();
           } else if (this.input.wasJustPressed('KeyM')) {
             this.openMap();
+          } else if (this.input.wasJustPressed('ArrowLeft')) {
+            this.modals.cycleSurveyStation(-1);
+          } else if (this.input.wasJustPressed('ArrowRight')) {
+            this.modals.cycleSurveyStation(1);
           }
-        } else if (this.modals.activeModal === 'map' && this.input.wasJustPressed('KeyM')) {
-          this.closeActiveModal();
+        } else if (this.modals.activeModal === 'map') {
+          if (this.input.wasJustPressed('KeyM')) {
+            this.closeActiveModal();
+          } else if (this.input.wasJustPressed('ArrowLeft')) {
+            this.modals.cycleMapPin(-1);
+          } else if (this.input.wasJustPressed('ArrowRight')) {
+            this.modals.cycleMapPin(1);
+          } else if (this.input.wasAnyJustPressed(['Digit1', 'Numpad1'])) {
+            this.modals.selectRouteByIndex(0);
+          } else if (this.input.wasAnyJustPressed(['Digit2', 'Numpad2'])) {
+            this.modals.selectRouteByIndex(1);
+          } else if (this.input.wasAnyJustPressed(['Digit3', 'Numpad3'])) {
+            this.modals.selectRouteByIndex(2);
+          } else if (this.input.wasJustPressed('Enter')) {
+            this.modals.confirmSelectedRoute();
+          }
         }
       } else {
         if (this.input.wasJustPressed('Escape') || this.input.wasJustPressed('KeyP')) {
           this.pause();
         } else if (this.input.wasJustPressed('KeyM')) {
           this.openMap();
+        } else if (this.input.wasJustPressed('KeyH')) {
+          this.toggleHelp();
         } else {
           this.level.update(dt);
           this.player.update(dt, this.input, this.level);

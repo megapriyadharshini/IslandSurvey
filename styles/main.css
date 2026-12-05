@@ -479,6 +479,37 @@ body {
   max-width: 890px;
 }
 
+.help-card {
+  max-width: 580px;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.help-item {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  padding: 0.48rem 0.62rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.help-item strong {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-teal);
+}
+
+.help-item span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
 .modal-header {
   display: flex;
   justify-content: space-between;

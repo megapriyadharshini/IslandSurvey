@@ -56,6 +56,9 @@
             <span id="hud-score" class="hud-value">0</span>
             <span id="hud-score-delta" class="hud-score-delta hidden" aria-hidden="true">+100</span>
           </div>
+          <button id="btn-help" class="hud-btn" type="button" title="Controls & Field Guide (H)">
+            Help [H]
+          </button>
           <button id="btn-pause" class="hud-btn" type="button" title="Pause (Esc / P)">
             Pause
           </button>
@@ -240,6 +243,31 @@
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Controls & Field Guide Modal (opens via H or Help button) -->
+      <div id="modal-help" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+        <div class="modal-card help-card">
+          <div class="modal-header map-header">
+            <div>
+              <span class="badge">EXPEDITION FIELD GUIDE</span>
+              <h2 id="help-modal-title">Controls &amp; Shortcuts</h2>
+            </div>
+            <button id="btn-help-close" class="hud-btn" type="button" title="Close Help (H / Esc)">
+              Close [Esc]
+            </button>
+          </div>
+          <div class="help-grid">
+            <div class="help-item"><strong>WASD / Arrows</strong><span>Move explorer in 8 directions</span></div>
+            <div class="help-item"><strong>Shift</strong><span>Sprint across open ground</span></div>
+            <div class="help-item"><strong>Space</strong><span>Jump over low rocks &amp; bushes</span></div>
+            <div class="help-item"><strong>E</strong><span>Survey beacon / review notes</span></div>
+            <div class="help-item"><strong>M</strong><span>Open or close Interactive Island Map</span></div>
+            <div class="help-item"><strong>1 / 2 / 3 + Enter</strong><span>Select Route A / B / C &amp; confirm</span></div>
+            <div class="help-item"><strong>&larr; / &rarr;</strong><span>Cycle pins or logged stations in modals</span></div>
+            <div class="help-item"><strong>P / Esc</strong><span>Pause or resume expedition</span></div>
           </div>
         </div>
       </div>

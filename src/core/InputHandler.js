@@ -11,6 +11,10 @@ export class InputHandler {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
         event.preventDefault();
       }
+      if (event.repeat) {
+        this.keys.add(code);
+        return;
+      }
       if (!this.keys.has(code)) {
         this._justPressed.add(code);
       }
@@ -39,6 +43,11 @@ export class InputHandler {
   /** Returns true only on the frame the key was first pressed. */
   wasJustPressed(code) {
     return this._justPressed.has(code);
+  }
+
+  /** Returns true if any key in the provided list was pressed this frame. */
+  wasAnyJustPressed(codes) {
+    return codes.some((code) => this._justPressed.has(code));
   }
 
   /** Clears one-frame press flags at the end of each update tick. */

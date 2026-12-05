@@ -53,6 +53,8 @@ export class SurveyMapModal {
     this.btnSurveyOpenMap = document.getElementById('btn-survey-open-map');
     this.btnSurveyPrev = document.getElementById('btn-survey-prev');
     this.btnSurveyNext = document.getElementById('btn-survey-next');
+    this.helpModal = document.getElementById('modal-help');
+    this.btnHelpClose = document.getElementById('btn-help-close');
 
     // Interactive map elements
     this.mapModal = document.getElementById('modal-map');
@@ -92,6 +94,7 @@ export class SurveyMapModal {
     this.btnSurveyPrev?.addEventListener('click', () => this.cycleSurveyStation(-1));
     this.btnSurveyNext?.addEventListener('click', () => this.cycleSurveyStation(1));
     this.btnMapClose?.addEventListener('click', onCloseModal);
+    this.btnHelpClose?.addEventListener('click', onCloseModal);
 
     this.mapCanvas?.addEventListener('click', (event) => this._handleMapClick(event));
     this.mapCanvas?.addEventListener('mousemove', (event) => this._handleMapHover(event));
@@ -203,8 +206,9 @@ export class SurveyMapModal {
     this.activeModal = 'map';
     this._latestLevel = level;
     this._latestPlayer = player;
-    this.surveyModal.classList.add('hidden');
-    this.mapModal.classList.remove('hidden');
+    this.surveyModal?.classList.add('hidden');
+    this.helpModal?.classList.add('hidden');
+    this.mapModal?.classList.remove('hidden');
 
     if (focusPinId) {
       this.selectedPinId = focusPinId;
@@ -216,10 +220,43 @@ export class SurveyMapModal {
     this._refreshMapUI();
   }
 
+  openHelp() {
+    this.activeModal = 'help';
+    this.surveyModal?.classList.add('hidden');
+    this.mapModal?.classList.add('hidden');
+    this.helpModal?.classList.remove('hidden');
+  }
+
+  cycleMapPin(step) {
+    const level = this._latestLevel;
+    if (!level || !level.surveyPoints.length) return;
+    const pts = level.surveyPoints;
+    const idx = Math.max(0, pts.findIndex((p) => p.id === this.selectedPinId));
+    const next = pts[(idx + step + pts.length) % pts.length];
+    this.selectedPinId = next.id;
+    this._refreshMapUI();
+  }
+
+  selectRouteByIndex(index) {
+    const level = this._latestLevel;
+    if (!level || index < 0 || index >= level.routes.length) return;
+    this.selectedRouteId = level.routes[index].id;
+    this._refreshMapUI();
+  }
+
+  confirmSelectedRoute() {
+    if (this._latestLevel?.allSurveysCompleted && this.selectedRouteId && this._onConfirmRoute) {
+      this._onConfirmRoute(this.selectedRouteId);
+      return true;
+    }
+    return false;
+  }
+
   close() {
     this.activeModal = null;
-    this.surveyModal.classList.add('hidden');
-    this.mapModal.classList.add('hidden');
+    this.surveyModal?.classList.add('hidden');
+    this.mapModal?.classList.add('hidden');
+    this.helpModal?.classList.add('hidden');
   }
 
   reset() {
