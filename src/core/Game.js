@@ -378,6 +378,47 @@ export class Game {
       );
     }
 
+    // Nearest unsurveyed beacon directional compass cue
+    const nearest = !this.nearbyMarker
+      ? this.level.getNearestUnsurveyedPoint(this.player.x, this.player.y)
+      : null;
+    if (nearest && nearest.distance > CONFIG.INTERACT_RADIUS) {
+      const meters = Math.max(1, Math.round(nearest.distance / 10));
+      const label = `Nearest Unsurveyed: ${nearest.point.code} (${meters}m)`;
+      ctx.font = '600 11.5px "Consolas", monospace';
+      const lw = ctx.measureText(label).width;
+      const boxW = lw + 42;
+      const boxX = CONFIG.CANVAS_WIDTH - boxW - 14;
+      const boxY = CONFIG.CANVAS_HEIGHT - 38;
+
+      ctx.fillStyle = 'rgba(8, 22, 33, 0.8)';
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, 26, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rotating direction arrow
+      ctx.save();
+      ctx.translate(boxX + 16, boxY + 13);
+      ctx.rotate(nearest.angle);
+      ctx.fillStyle = COLORS.ACCENT_AMBER;
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(-4, -4);
+      ctx.lineTo(-2, 0);
+      ctx.lineTo(-4, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = COLORS.TEXT_LIGHT;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, boxX + 28, boxY + 13);
+    }
+
     // Survey completion toast banner
     if (this.toastTimer > 0 && this.toastMessage) {
       const alpha = Math.min(1, this.toastTimer * 2);

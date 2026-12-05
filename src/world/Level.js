@@ -218,6 +218,25 @@ export class Level {
     return true;
   }
 
+  /** Finds the nearest unsurveyed station relative to (px, py), or null if all done. */
+  getNearestUnsurveyedPoint(px, py) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const point of this.surveyPoints) {
+      if (point.completed) continue;
+      const dist = Math.hypot(point.x - px, point.y - py);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = {
+          point,
+          distance: dist,
+          angle: Math.atan2(point.y - py, point.x - px),
+        };
+      }
+    }
+    return best;
+  }
+
   /** Renders ground layer (everything beneath props and characters). */
   renderGround(ctx) {
     renderIslandGround(ctx, this.island, this.time);
@@ -303,6 +322,16 @@ export class Level {
     ctx.save();
     ctx.translate(marker.x, marker.y + baseY);
 
+    // Expanding radar scan wave upon completion
+    if (marker.completed && marker.scanProgress > 0 && marker.scanProgress < 1) {
+      const scanR = 24 + marker.scanProgress * 44;
+      ctx.strokeStyle = `rgba(74, 222, 128, ${(1 - marker.scanProgress) * 0.85})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, scanR, scanR * 0.56, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.strokeStyle = marker.completed
       ? 'rgba(74, 222, 128, 0.55)'
       : `rgba(45, 212, 191, ${0.35 + pulse * 0.45})`;
@@ -310,6 +339,18 @@ export class Level {
     ctx.beginPath();
     ctx.ellipse(0, 4, 22 + pulse * 6, 12 + pulse * 3, 0, 0, Math.PI * 2);
     ctx.stroke();
+
+    // Inner dashed scan arc on active unsurveyed beacons
+    if (!marker.completed) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 15, 8.5, 0, this.time * 1.8, this.time * 1.8 + Math.PI * 1.3);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 2.5;
