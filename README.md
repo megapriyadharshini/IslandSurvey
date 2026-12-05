@@ -44,3 +44,24 @@ Run this command inside the `IslandSurvey` folder:
 python -m http.server 8000
 ```
 Then open `http://localhost:8000` in your browser.
+
+
+## Game Features
+
+- Tropical island environment.
+- Animated explorer character.
+- Player movement and jumping.
+- Smooth camera movement.
+- Island terrain and obstacles.
+- Survey information panel.
+- Interactive island map and route selection.
+- Game HUD and pause menu.
+- Win and lose screens.
+
+## Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript ES6
+- HTML5 Canvas
+
