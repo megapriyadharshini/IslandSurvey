@@ -523,3 +523,78 @@ export function drawTreeCanopyProp(ctx, tree, player, time) {
   ctx.restore();
 }
 
+/**
+ * Renders wooden directional trail signposts at expedition junctions.
+ */
+export function drawSignpostProp(ctx, sign) {
+  ctx.save();
+  ctx.translate(sign.x, sign.y);
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(2, 3, 9, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Wooden post
+  ctx.fillStyle = '#6b472b';
+  ctx.strokeStyle = '#3d2513';
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(-2.5, -24, 5, 25);
+  ctx.strokeRect(-2.5, -24, 5, 25);
+
+  // Directional plaque
+  const dir = sign.dir === 'left' ? -1 : 1;
+  ctx.fillStyle = '#c89b62';
+  ctx.beginPath();
+  ctx.moveTo(-14 * dir, -22);
+  ctx.lineTo(12 * dir, -22);
+  ctx.lineTo(18 * dir, -17);
+  ctx.lineTo(12 * dir, -12);
+  ctx.lineTo(-14 * dir, -12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  if (sign.label) {
+    ctx.font = '700 8.5px "Consolas", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(sign.label, 0, -28);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Renders red-amber expedition hazard stakes marking unstable scree or tidal silt.
+ */
+export function drawHazardStakeProp(ctx, stake, time) {
+  const flutter = Math.sin(time * 4.5 + stake.x * 0.05) * 2.2;
+  ctx.save();
+  ctx.translate(stake.x, stake.y);
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+  ctx.beginPath();
+  ctx.ellipse(1, 2, 6, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, -19);
+  ctx.stroke();
+
+  // Warning pennant
+  ctx.fillStyle = stake.kind === 'water' ? '#f59e0b' : '#f87171';
+  ctx.beginPath();
+  ctx.moveTo(0, -19);
+  ctx.lineTo(12, -16 + flutter * 0.5);
+  ctx.lineTo(0, -12);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+

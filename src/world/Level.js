@@ -1,7 +1,9 @@
 import { COLORS, CONFIG } from '../core/Config.js';
 import {
   drawBushProp,
+  drawHazardStakeProp,
   drawRockProp,
+  drawSignpostProp,
   drawTreeCanopyProp,
   drawTreeTrunkProp,
 } from './EnvironmentRenderer.js';
@@ -48,6 +50,10 @@ export class Level {
         const baseZ = Math.max(0, sampleIslandTerrain(rock.x, rock.y, this.island).elevation);
         list.push({ x: rock.x, y: rock.y, r: rock.radius * 0.9, baseZ, height: rock.height });
       }
+    }
+    for (const sign of this.island.signposts || []) {
+      const baseZ = Math.max(0, sampleIslandTerrain(sign.x, sign.y, this.island).elevation);
+      list.push({ x: sign.x, y: sign.y, r: 6, baseZ, height: 22 });
     }
     return list;
   }
@@ -235,6 +241,20 @@ export class Level {
       drawables.push({
         y: bush.y,
         draw: () => this._drawBush(ctx, bush),
+      });
+    }
+
+    for (const sign of this.island.signposts || []) {
+      drawables.push({
+        y: sign.y,
+        draw: () => drawSignpostProp(ctx, sign),
+      });
+    }
+
+    for (const stake of this.island.hazardStakes || []) {
+      drawables.push({
+        y: stake.y,
+        draw: () => drawHazardStakeProp(ctx, stake, this.time),
       });
     }
 

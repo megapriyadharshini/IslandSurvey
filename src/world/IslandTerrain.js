@@ -125,9 +125,23 @@ export function createTropicalIslandData() {
     { x: 675, y: 298, radius: 15, height: 14, variant: 'low' }, // Plateau stepping stone
     { x: 775, y: 465, radius: 16, height: 14, variant: 'low' }, // Plateau stepping stone
     { x: 965, y: 505, radius: 15, height: 0, variant: 'stepping' }, // Lagoon stepping stone
-    { x: 1010, y: 512, radius: 15, height: 0, variant: 'stepping' }, // Lagoon stepping stone
-    { x: 1052, y: 500, radius: 15, height: 0, variant: 'stepping' }, // Lagoon stepping stone
+    { x: 1008, y: 510, radius: 15, height: 0, variant: 'stepping' }, // Lagoon stepping stone
+    { x: 1050, y: 500, radius: 15, height: 0, variant: 'stepping' }, // Lagoon stepping stone
     { x: 410, y: 635, radius: 20, height: 999, variant: 'boulder' },
+  ];
+
+  // Trail signposts and environmental hazard stakes for spatial navigation
+  const signposts = [
+    { x: 658, y: 585, dir: 'left', label: 'S2 WEST' },
+    { x: 525, y: 492, dir: 'right', label: 'RAMP' },
+    { x: 635, y: 205, dir: 'right', label: 'S5 RIDGE' },
+  ];
+
+  const hazardStakes = [
+    { x: 958, y: 454, kind: 'water' },
+    { x: 1032, y: 456, kind: 'water' },
+    { x: 702, y: 292, kind: 'cliff' },
+    { x: 752, y: 295, kind: 'cliff' },
   ];
 
   // Coastal shells, starfish, and grass flowers (purely decorative)
@@ -381,6 +395,8 @@ export function createTropicalIslandData() {
     details,
     sandDetails,
     grassTufts,
+    signposts,
+    hazardStakes,
     surveyPoints,
     expeditionRoutes,
   };
