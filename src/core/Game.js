@@ -10,9 +10,18 @@ import { SurveyMapModal } from '../ui/SurveyMapModal.js';
  * Core Game controller managing the loop, state transitions, camera, modals, and active level.
  */
 export class Game {
-  constructor(canvas) {
+  constructor(canvas, options = {}) {
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      throw new Error('Game requires a valid HTMLCanvasElement.');
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Unable to acquire 2D rendering context for #game-canvas.');
+    }
+
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = ctx;
+    this.onFatalError = typeof options.onFatalError === 'function' ? options.onFatalError : null;
     this.input = new InputHandler();
     this.hud = new HUD();
     this.modals = new SurveyMapModal();
@@ -184,18 +193,35 @@ export class Game {
   }
 
   start() {
+    if (this._rafId !== null) return;
     this._lastTimestamp = performance.now();
     const tick = (timestamp) => {
-      const rawDt = (timestamp - this._lastTimestamp) / 1000;
-      const dt = Math.min(rawDt, CONFIG.MAX_DELTA_TIME);
-      this._lastTimestamp = timestamp;
+      try {
+        const rawDt = (timestamp - this._lastTimestamp) / 1000;
+        const dt = Number.isFinite(rawDt) && rawDt >= 0 ? Math.min(rawDt, CONFIG.MAX_DELTA_TIME) : 0;
+        this._lastTimestamp = timestamp;
 
-      this.update(dt);
-      this.render();
+        this.update(dt);
+        this.render();
 
-      this._rafId = requestAnimationFrame(tick);
+        this._rafId = requestAnimationFrame(tick);
+      } catch (err) {
+        this.stop();
+        if (this.onFatalError) {
+          this.onFatalError(err);
+        } else {
+          console.error('Game loop error:', err);
+        }
+      }
     };
     this._rafId = requestAnimationFrame(tick);
+  }
+
+  stop() {
+    if (this._rafId !== null) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
   }
 
   update(dt) {

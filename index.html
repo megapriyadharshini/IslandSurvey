@@ -275,6 +275,22 @@
           </div>
         </div>
       </div>
+
+      <!-- Runtime Error Fallback Banner -->
+      <div id="runtime-error-banner" class="overlay-screen hidden" role="alert">
+        <div class="panel panel-error">
+          <span class="badge badge-danger">SYSTEM RECOVERY</span>
+          <h2>Unable to Run Expedition</h2>
+          <p id="runtime-error-message" class="outcome-explanation">
+            An unexpected error occurred while initializing the game canvas.
+          </p>
+          <div class="panel-actions">
+            <button id="btn-error-reload" class="btn btn-primary" type="button">
+              Reload Page
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 

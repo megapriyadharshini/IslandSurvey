@@ -240,6 +240,11 @@ body {
   max-width: 540px;
 }
 
+.panel-error {
+  max-width: 480px;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
 .badge {
   align-self: center;
   font-family: var(--font-mono);

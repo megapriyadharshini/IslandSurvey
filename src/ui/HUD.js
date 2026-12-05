@@ -42,23 +42,23 @@ export class HUD {
   }
 
   bindActions({ onStart, onOpenMap, onPause, onResume, onRetry, onReturnToMenu }) {
-    this.buttons.start.addEventListener('click', onStart);
-    this.buttons.map.addEventListener('click', onOpenMap);
-    this.buttons.pause.addEventListener('click', onPause);
-    this.buttons.resume.addEventListener('click', onResume);
-    this.buttons.restart.addEventListener('click', onReturnToMenu);
-    this.buttons.winReplay.addEventListener('click', onRetry);
-    this.buttons.winMenu.addEventListener('click', onReturnToMenu);
-    this.buttons.loseRetry.addEventListener('click', onRetry);
-    this.buttons.loseMenu.addEventListener('click', onReturnToMenu);
+    this.buttons.start?.addEventListener('click', onStart);
+    this.buttons.map?.addEventListener('click', onOpenMap);
+    this.buttons.pause?.addEventListener('click', onPause);
+    this.buttons.resume?.addEventListener('click', onResume);
+    this.buttons.restart?.addEventListener('click', onReturnToMenu);
+    this.buttons.winReplay?.addEventListener('click', onRetry);
+    this.buttons.winMenu?.addEventListener('click', onReturnToMenu);
+    this.buttons.loseRetry?.addEventListener('click', onRetry);
+    this.buttons.loseMenu?.addEventListener('click', onReturnToMenu);
   }
 
   setState(state) {
     const showHud = state === GAME_STATES.PLAYING || state === GAME_STATES.PAUSED;
-    this.hudRoot.classList.toggle('hidden', !showHud);
+    this.hudRoot?.classList.toggle('hidden', !showHud);
 
     Object.entries(this.screens).forEach(([screenState, element]) => {
-      element.classList.toggle('hidden', screenState !== state);
+      element?.classList.toggle('hidden', screenState !== state);
     });
   }
 

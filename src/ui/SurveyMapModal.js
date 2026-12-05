@@ -49,7 +49,7 @@ export class SurveyMapModal {
     // Interactive map elements
     this.mapModal = document.getElementById('modal-map');
     this.mapCanvas = document.getElementById('island-map-canvas');
-    this.mapCtx = this.mapCanvas.getContext('2d');
+    this.mapCtx = this.mapCanvas ? this.mapCanvas.getContext('2d') : null;
     this.mapSurveyStatus = document.getElementById('map-survey-status');
     this.btnMapClose = document.getElementById('btn-map-close');
 
@@ -72,13 +72,13 @@ export class SurveyMapModal {
   bindActions({ onCloseModal, onOpenMapFromSurvey, onConfirmRoute }) {
     this._onConfirmRoute = onConfirmRoute;
 
-    this.btnSurveyClose.addEventListener('click', onCloseModal);
-    this.btnSurveyOpenMap.addEventListener('click', onOpenMapFromSurvey);
-    this.btnMapClose.addEventListener('click', onCloseModal);
+    this.btnSurveyClose?.addEventListener('click', onCloseModal);
+    this.btnSurveyOpenMap?.addEventListener('click', onOpenMapFromSurvey);
+    this.btnMapClose?.addEventListener('click', onCloseModal);
 
-    this.mapCanvas.addEventListener('click', (event) => this._handleMapClick(event));
-    this.routeListEl.addEventListener('click', (event) => this._handleRouteClick(event));
-    this.btnConfirmRoute.addEventListener('click', () => {
+    this.mapCanvas?.addEventListener('click', (event) => this._handleMapClick(event));
+    this.routeListEl?.addEventListener('click', (event) => this._handleRouteClick(event));
+    this.btnConfirmRoute?.addEventListener('click', () => {
       if (this._latestLevel?.allSurveysCompleted && this.selectedRouteId && this._onConfirmRoute) {
         this._onConfirmRoute(this.selectedRouteId);
       }
@@ -278,6 +278,7 @@ export class SurveyMapModal {
 
   _drawMiniMap(level, player) {
     const ctx = this.mapCtx;
+    if (!ctx || !this.mapCanvas) return;
     const w = this.mapCanvas.width;
     const h = this.mapCanvas.height;
     const sx = w / CONFIG.WORLD_WIDTH;
