@@ -27,17 +27,32 @@ export class HUD {
     };
 
     this.winTitleEl = document.getElementById('win-title');
+    this.winRouteEl = document.getElementById('win-route');
+    this.winSurveysEl = document.getElementById('win-surveys');
+    this.winTimeEl = document.getElementById('win-time');
+    this.winRatingEl = document.getElementById('win-rating');
     this.winReasonEl = document.getElementById('win-reason');
     this.winSummaryEl = document.getElementById('win-summary');
+
     this.loseTitleEl = document.getElementById('lose-title');
+    this.loseRouteEl = document.getElementById('lose-route');
+    this.loseSurveysEl = document.getElementById('lose-surveys');
+    this.loseTimeEl = document.getElementById('lose-time');
+    this.loseStatusEl = document.getElementById('lose-status');
     this.loseSummaryEl = document.getElementById('lose-summary');
     this.loseScoreEl = document.getElementById('lose-score');
+
+    this.pauseZoneEl = document.getElementById('pause-zone');
+    this.pauseSurveysEl = document.getElementById('pause-surveys');
+    this.pauseTimeEl = document.getElementById('pause-time');
+    this.pauseScoreEl = document.getElementById('pause-score');
 
     this.buttons = {
       start: document.getElementById('btn-start'),
       map: document.getElementById('btn-map'),
       pause: document.getElementById('btn-pause'),
       resume: document.getElementById('btn-resume'),
+      pauseRetry: document.getElementById('btn-pause-retry'),
       restart: document.getElementById('btn-restart'),
       winReplay: document.getElementById('btn-win-replay'),
       winMenu: document.getElementById('btn-win-menu'),
@@ -51,6 +66,7 @@ export class HUD {
     this.buttons.map?.addEventListener('click', onOpenMap);
     this.buttons.pause?.addEventListener('click', onPause);
     this.buttons.resume?.addEventListener('click', onResume);
+    this.buttons.pauseRetry?.addEventListener('click', onRetry);
     this.buttons.restart?.addEventListener('click', onReturnToMenu);
     this.buttons.winReplay?.addEventListener('click', onRetry);
     this.buttons.winMenu?.addEventListener('click', onReturnToMenu);
@@ -129,17 +145,56 @@ export class HUD {
     }
   }
 
-  showEndSummary({ title, reason, score, surveyScore = 0, routeBonus = 0 }) {
-    if (title) {
-      this.winTitleEl.textContent = title;
-      this.loseTitleEl.textContent = title;
-    }
-    this.winReasonEl.textContent = reason || '';
-    this.winSummaryEl.textContent = `Surveys: +${surveyScore}  |  Safe Route Bonus: +${routeBonus}  |  Final Score: ${score}`;
+  _formatDuration(seconds) {
+    const clamped = Math.max(0, Math.round(seconds || 0));
+    const mins = String(Math.floor(clamped / 60)).padStart(2, '0');
+    const secs = String(clamped % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+  }
 
-    if (reason) {
+  updatePauseStats({ regionLabel, completedSurveys, totalSurveys, elapsedTime, score }) {
+    if (this.pauseZoneEl) this.pauseZoneEl.textContent = regionLabel || 'Island';
+    if (this.pauseSurveysEl) this.pauseSurveysEl.textContent = `${completedSurveys} / ${totalSurveys}`;
+    if (this.pauseTimeEl) this.pauseTimeEl.textContent = this._formatDuration(elapsedTime);
+    if (this.pauseScoreEl) this.pauseScoreEl.textContent = String(score ?? 0);
+  }
+
+  showEndSummary({
+    title,
+    reason,
+    score,
+    surveyScore = 0,
+    routeBonus = 0,
+    routeCode = '',
+    completedSurveys = 5,
+    totalSurveys = 5,
+    elapsedTime = 0,
+  }) {
+    if (title) {
+      if (this.winTitleEl) this.winTitleEl.textContent = title;
+      if (this.loseTitleEl) this.loseTitleEl.textContent = title;
+    }
+    const formattedTime = this._formatDuration(elapsedTime);
+    const surveyRatio = `${completedSurveys} / ${totalSurveys}`;
+
+    if (this.winRouteEl) this.winRouteEl.textContent = routeCode || 'Route A';
+    if (this.winSurveysEl) this.winSurveysEl.textContent = surveyRatio;
+    if (this.winTimeEl) this.winTimeEl.textContent = formattedTime;
+    if (this.winRatingEl) {
+      this.winRatingEl.textContent = elapsedTime <= 90 ? 'S-Rank' : elapsedTime <= 150 ? 'A-Rank' : 'Verified';
+    }
+    if (this.winReasonEl) this.winReasonEl.textContent = reason || '';
+    if (this.winSummaryEl) {
+      this.winSummaryEl.textContent = `Surveys: +${surveyScore}  |  Safe Route Bonus: +${routeBonus}  |  Final Score: ${score}`;
+    }
+
+    if (this.loseRouteEl) this.loseRouteEl.textContent = routeCode || 'Hazardous';
+    if (this.loseSurveysEl) this.loseSurveysEl.textContent = surveyRatio;
+    if (this.loseTimeEl) this.loseTimeEl.textContent = formattedTime;
+    if (this.loseStatusEl) this.loseStatusEl.textContent = 'Hazard Abort';
+    if (reason && this.loseSummaryEl) {
       this.loseSummaryEl.textContent = reason;
     }
-    this.loseScoreEl.textContent = `Survey Score Earned: ${score}`;
+    if (this.loseScoreEl) this.loseScoreEl.textContent = `Survey Score Earned: ${score}`;
   }
 }

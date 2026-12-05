@@ -252,12 +252,21 @@
           <p class="panel-desc">
             Review the interactive island map with <strong>M</strong> once resumed, or continue surveying beacons with <strong>E</strong>.
           </p>
+          <div id="pause-stats" class="outcome-metrics">
+            <div class="metric-cell"><span>Zone</span><strong id="pause-zone">South Pier</strong></div>
+            <div class="metric-cell"><span>Surveys</span><strong id="pause-surveys">0 / 5</strong></div>
+            <div class="metric-cell"><span>Time</span><strong id="pause-time">00:00</strong></div>
+            <div class="metric-cell"><span>Score</span><strong id="pause-score">0</strong></div>
+          </div>
           <div class="panel-actions">
             <button id="btn-resume" class="btn btn-primary" type="button">
               Resume
             </button>
+            <button id="btn-pause-retry" class="btn btn-secondary" type="button">
+              Restart Expedition
+            </button>
             <button id="btn-restart" class="btn btn-secondary" type="button">
-              Return to Main Menu
+              Main Menu
             </button>
           </div>
         </div>
@@ -268,6 +277,12 @@
         <div class="panel panel-outcome">
           <span class="badge badge-success">LEVEL 1 COMPLETE // SAFE ROUTE VERIFIED</span>
           <h2 id="win-title">Expedition Succeeded</h2>
+          <div id="win-metrics" class="outcome-metrics">
+            <div class="metric-cell"><span>Route</span><strong id="win-route">Route A</strong></div>
+            <div class="metric-cell"><span>Surveys</span><strong id="win-surveys">5 / 5</strong></div>
+            <div class="metric-cell"><span>Elapsed</span><strong id="win-time">00:00</strong></div>
+            <div class="metric-cell"><span>Rating</span><strong id="win-rating">S-Rank</strong></div>
+          </div>
           <p id="win-reason" class="outcome-explanation"></p>
           <div id="win-summary" class="score-breakdown">Final Score: 0</div>
           <div class="panel-actions">
@@ -286,6 +301,12 @@
         <div class="panel panel-outcome">
           <span class="badge badge-danger">ROUTE HAZARD FAILURE</span>
           <h2 id="lose-title">Expedition Aborted</h2>
+          <div id="lose-metrics" class="outcome-metrics">
+            <div class="metric-cell"><span>Route</span><strong id="lose-route">Hazardous</strong></div>
+            <div class="metric-cell"><span>Surveys</span><strong id="lose-surveys">5 / 5</strong></div>
+            <div class="metric-cell"><span>Elapsed</span><strong id="lose-time">00:00</strong></div>
+            <div class="metric-cell"><span>Status</span><strong id="lose-status">Aborted</strong></div>
+          </div>
           <p id="lose-summary" class="outcome-explanation">Reason: Hazard or timeout.</p>
           <div id="lose-score" class="score-breakdown">Score Earned: 0</div>
           <div class="panel-actions">

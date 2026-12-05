@@ -169,6 +169,10 @@ export class Game {
         score: this.score,
         surveyScore,
         routeBonus: result.bonus,
+        routeCode: result.route.code,
+        completedSurveys: this.level.completedSurveys,
+        totalSurveys: this.level.totalSurveys,
+        elapsedTime: this.elapsedTime,
       });
       this._setState(GAME_STATES.WIN);
     } else {
@@ -176,6 +180,10 @@ export class Game {
         title: result.route.evaluation.title,
         reason: result.route.evaluation.summary,
         score: this.score,
+        routeCode: result.route.code,
+        completedSurveys: this.level.completedSurveys,
+        totalSurveys: this.level.totalSurveys,
+        elapsedTime: this.elapsedTime,
       });
       this._setState(GAME_STATES.LOSE);
     }
@@ -185,6 +193,13 @@ export class Game {
     if (this.state === GAME_STATES.PLAYING) {
       this.modals.close();
       this.input.clear();
+      this.hud.updatePauseStats({
+        regionLabel: this.level.getZoneLabel(this.player.x, this.player.y),
+        completedSurveys: this.level.completedSurveys,
+        totalSurveys: this.level.totalSurveys,
+        elapsedTime: this.elapsedTime,
+        score: this.score,
+      });
       this._setState(GAME_STATES.PAUSED);
     }
   }
