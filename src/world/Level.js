@@ -83,6 +83,48 @@ export class Level {
     };
   }
 
+  /**
+   * Computes an evidence-based risk profile for a candidate route using only
+   * the survey stations the player has already logged.
+   */
+  getRouteRiskProfile(route) {
+    const RISK_RANK = { UNKNOWN: 0, LOW: 1, MODERATE: 2, HIGH: 3 };
+    const RANK_TO_LEVEL = ['UNKNOWN', 'LOW', 'MODERATE', 'HIGH'];
+    const categories = {
+      steepTerrain: 'UNKNOWN',
+      waterHazards: 'UNKNOWN',
+      unstableGround: 'UNKNOWN',
+      vegetation: 'UNKNOWN',
+    };
+
+    const codes = Array.isArray(route?.stationCodes) ? route.stationCodes : [];
+    let surveyedCount = 0;
+    let maxRank = 0;
+
+    for (const code of codes) {
+      const station = this.surveyPoints.find((pt) => pt.code === code);
+      if (!station || !station.completed) continue;
+      surveyedCount += 1;
+      for (const key of Object.keys(categories)) {
+        const lvl = station.risks?.[key]?.level || 'LOW';
+        const rank = RISK_RANK[lvl] || 0;
+        if (rank > RISK_RANK[categories[key]]) {
+          categories[key] = lvl;
+        }
+        if (rank > maxRank) {
+          maxRank = rank;
+        }
+      }
+    }
+
+    return {
+      surveyedCount,
+      totalStations: codes.length,
+      overallObserved: RANK_TO_LEVEL[maxRank],
+      categories,
+    };
+  }
+
   update(dt) {
     this.time += dt;
     for (const point of this.surveyPoints) {

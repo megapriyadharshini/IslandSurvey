@@ -4,6 +4,7 @@ const RISK_CLASS = {
   LOW: 'risk-low',
   MODERATE: 'risk-moderate',
   HIGH: 'risk-high',
+  UNKNOWN: 'risk-unknown',
 };
 
 /**
@@ -66,6 +67,7 @@ export class SurveyMapModal {
 
     this.routesLockBadge = document.getElementById('routes-lock-badge');
     this.routeListEl = document.getElementById('route-list');
+    this.routeRiskCellsEl = document.getElementById('route-risk-cells');
     this.btnConfirmRoute = document.getElementById('btn-confirm-route');
 
     this.activeModal = null; // null | 'survey' | 'map'
@@ -278,6 +280,8 @@ export class SurveyMapModal {
     }
 
     const selectedRoute = level.routes.find((r) => r.id === this.selectedRouteId);
+    this._renderRouteRiskSummary(level, selectedRoute);
+
     if (!unlocked) {
       this.btnConfirmRoute.disabled = true;
       this.btnConfirmRoute.textContent = `Complete All ${level.totalSurveys} Surveys First (${level.completedSurveys}/${level.totalSurveys})`;
@@ -288,6 +292,27 @@ export class SurveyMapModal {
       this.btnConfirmRoute.disabled = false;
       this.btnConfirmRoute.textContent = `Confirm ${selectedRoute.code}: ${selectedRoute.name}`;
     }
+  }
+
+  _renderRouteRiskSummary(level, selectedRoute) {
+    if (!this.routeRiskCellsEl) return;
+    if (!selectedRoute) {
+      this.routeRiskCellsEl.textContent = 'Select a route above to compare logged terrain, water, ground, and vegetation risks.';
+      return;
+    }
+    const profile = level.getRouteRiskProfile(selectedRoute);
+    const labels = [
+      ['Steep', profile.categories.steepTerrain],
+      ['Water', profile.categories.waterHazards],
+      ['Ground', profile.categories.unstableGround],
+      ['Veg', profile.categories.vegetation],
+    ];
+    this.routeRiskCellsEl.innerHTML = labels
+      .map(
+        ([name, lvl]) =>
+          `<span class="risk-chip ${RISK_CLASS[lvl] || 'risk-unknown'}">${name}: ${lvl}</span>`
+      )
+      .join('');
   }
 
   _handleMapClick(event) {

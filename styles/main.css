@@ -791,6 +791,44 @@ body {
   line-height: 1.28;
 }
 
+.route-risk-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.4rem 0.52rem;
+  border-radius: 6px;
+  background: rgba(8, 19, 27, 0.72);
+  border: 1px solid rgba(116, 198, 212, 0.16);
+  font-size: 0.67rem;
+}
+
+.route-risk-title {
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.route-risk-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  color: var(--text-muted);
+}
+
+.risk-chip {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.1rem 0.34rem;
+  border-radius: 4px;
+}
+
+.risk-unknown {
+  color: var(--text-muted);
+  background: rgba(148, 180, 190, 0.12);
+  border: 1px solid rgba(148, 180, 190, 0.25);
+}
+
 /* Win / Lose Outcome */
 .outcome-explanation {
   font-size: 0.86rem;

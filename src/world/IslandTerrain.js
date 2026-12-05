@@ -321,6 +321,7 @@ export function createTropicalIslandData() {
       id: 'route-west',
       code: 'ROUTE A',
       name: 'Western Canopy Corridor',
+      stationCodes: ['S1', 'S2', 'S5'],
       riskLabel: 'Assessed via S1, S2, S5',
       description:
         'Follows the compacted trail northwest through Emerald Canopy Post and curves smoothly onto the North Horizon saddle.',
@@ -343,6 +344,7 @@ export function createTropicalIslandData() {
       id: 'route-central',
       code: 'ROUTE B',
       name: 'Central Highland Crossing',
+      stationCodes: ['S1', 'S4', 'S5'],
       riskLabel: 'Assessed via S1, S4, S5',
       description:
         'Cuts straight north up the SW ramp across the Central Plateau toward North Horizon Overlook.',
@@ -365,6 +367,7 @@ export function createTropicalIslandData() {
       id: 'route-east',
       code: 'ROUTE C',
       name: 'Eastern Lagoon Coastline',
+      stationCodes: ['S1', 'S3', 'S5'],
       riskLabel: 'Assessed via S1, S3, S5',
       description:
         'Skirts the eastern tide pool and stepping stones past Coral Lagoon Station before looping north.',
