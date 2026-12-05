@@ -143,3 +143,106 @@ export function renderLagoonWater(ctx, contours, lagoonCenter, time) {
   }
   ctx.restore();
 }
+
+/**
+ * Renders beach sand ripples/pebbles, tropical grass tufts, and plateau cliff wall shading.
+ */
+export function renderTerrainDetails(ctx, data, time) {
+  const { contours, sandDetails = [], grassTufts = [] } = data;
+
+  // Beach sand pebbles & tide ripples
+  ctx.save();
+  for (const item of sandDetails) {
+    if (item.kind === 'pebble') {
+      ctx.fillStyle = item.color;
+      ctx.beginPath();
+      ctx.ellipse(item.x, item.y, item.r, item.r * 0.65, item.rot || 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (item.kind === 'ripple') {
+      ctx.strokeStyle = 'rgba(182, 150, 96, 0.42)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(item.x - item.w * 0.5, item.y);
+      ctx.quadraticCurveTo(item.x, item.y - 3, item.x + item.w * 0.5, item.y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // Swaying grass tufts across island interior and plateau
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 1.6;
+  for (const tuft of grassTufts) {
+    const sway = Math.sin(time * 2.2 + tuft.seed) * 2.1;
+    ctx.strokeStyle = tuft.color;
+    ctx.beginPath();
+    ctx.moveTo(tuft.x - 2, tuft.y);
+    ctx.quadraticCurveTo(tuft.x - 4 + sway * 0.5, tuft.y - 5, tuft.x - 5 + sway, tuft.y - 9);
+    ctx.moveTo(tuft.x, tuft.y);
+    ctx.quadraticCurveTo(tuft.x + sway * 0.6, tuft.y - 6, tuft.x + sway, tuft.y - 11);
+    ctx.moveTo(tuft.x + 2, tuft.y);
+    ctx.quadraticCurveTo(tuft.x + 4 + sway * 0.5, tuft.y - 5, tuft.x + 5 + sway, tuft.y - 8.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Plateau cliff wall shading & rock striations
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+  ctx.beginPath();
+  const basePts = contours.plateauBase;
+  ctx.moveTo(basePts[0].x + 5, basePts[0].y + 8);
+  for (let i = 1; i < basePts.length; i++) {
+    ctx.lineTo(basePts[i].x + 5, basePts[i].y + 8);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = COLORS.CLIFF_EDGE;
+  traceContour(ctx, contours.plateauBase);
+  ctx.fill();
+
+  // Vertical cliff striations along the outer plateau rim
+  ctx.strokeStyle = 'rgba(54, 42, 29, 0.42)';
+  ctx.lineWidth = 2;
+  const topPts = contours.plateauTop;
+  for (let i = 0; i < basePts.length; i += 4) {
+    const bp = basePts[i];
+    const tp = topPts[i % topPts.length];
+    ctx.beginPath();
+    ctx.moveTo(tp.x, tp.y);
+    ctx.lineTo(bp.x, bp.y);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = COLORS.PLATEAU_GRASS;
+  traceContour(ctx, contours.plateauTop);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.lineWidth = 2;
+  traceContour(ctx, contours.plateauTop);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Renders subtle drifting sea-breeze motes across the island.
+ */
+export function renderAmbientBreeze(ctx, time) {
+  const { WORLD_WIDTH, WORLD_HEIGHT } = CONFIG;
+  ctx.save();
+  for (let i = 0; i < 16; i++) {
+    const seed = i * 1.73;
+    const x = ((i * 193 + time * (16 + (i % 4) * 4)) % (WORLD_WIDTH + 60)) - 30;
+    const y = ((i * 137 + Math.sin(time * 0.7 + seed) * 28) % WORLD_HEIGHT + WORLD_HEIGHT) % WORLD_HEIGHT;
+    const alpha = 0.16 + 0.12 * Math.sin(time * 1.8 + seed);
+    ctx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.8 + (i % 2) * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+

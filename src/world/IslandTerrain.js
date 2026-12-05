@@ -1,6 +1,8 @@
 import { COLORS, CONFIG } from '../core/Config.js';
 import {
+  renderAmbientBreeze,
   renderLagoonWater,
+  renderTerrainDetails,
   renderWaterLayer,
   traceContour,
 } from './EnvironmentRenderer.js';
@@ -143,6 +145,49 @@ export function createTropicalIslandData() {
     { type: 'flower', x: 745, y: 350, color: '#fde047' },
     { type: 'flower', x: 900, y: 260, color: '#fb7185' },
   ];
+
+  // Deterministic beach pebbles and wind-blown sand ripples
+  const sandDetails = [];
+  for (let i = 0; i < 26; i++) {
+    const angle = (i / 26) * Math.PI * 2 + 0.2;
+    const scale = 0.78 + ((i * 7) % 5) * 0.032;
+    const w = coastWobble(angle) * scale;
+    const x = ISLAND_CENTER.x + Math.cos(angle) * ISLAND_RADII.rx * w;
+    const y = ISLAND_CENTER.y + Math.sin(angle) * ISLAND_RADII.ry * w;
+    if (i % 2 === 0) {
+      sandDetails.push({
+        kind: 'pebble',
+        x,
+        y,
+        r: 2.4 + (i % 3) * 0.9,
+        rot: i * 0.6,
+        color: i % 4 === 0 ? '#a89a84' : '#bfa982',
+      });
+    } else {
+      sandDetails.push({ kind: 'ripple', x, y, w: 18 + (i % 3) * 6 });
+    }
+  }
+
+  // Deterministic grass tufts scattered across interior & plateau
+  const grassTufts = [];
+  for (let i = 0; i < 34; i++) {
+    const angle = (i / 34) * Math.PI * 2 + 0.15;
+    const onPlateau = i >= 26;
+    const x = onPlateau
+      ? PLATEAU_CENTER.x + Math.cos(angle * 2.1) * (PLATEAU_RADII.rx * (0.35 + (i % 4) * 0.14))
+      : ISLAND_CENTER.x + Math.cos(angle) * (ISLAND_RADII.rx * (0.32 + (i % 5) * 0.07));
+    const y = onPlateau
+      ? PLATEAU_CENTER.y + Math.sin(angle * 2.1) * (PLATEAU_RADII.ry * (0.35 + (i % 4) * 0.14))
+      : ISLAND_CENTER.y + Math.sin(angle) * (ISLAND_RADII.ry * (0.32 + (i % 5) * 0.07));
+    const lDist = Math.hypot((x - LAGOON_CENTER.x) / LAGOON_RADII.rx, (y - LAGOON_CENTER.y) / LAGOON_RADII.ry);
+    if (lDist < 1.15) continue;
+    grassTufts.push({
+      x,
+      y,
+      seed: i * 0.77,
+      color: onPlateau ? '#4f9a50' : i % 2 === 0 ? '#3a7a42' : '#529b56',
+    });
+  }
 
   const surveyPoints = [
     {
@@ -334,6 +379,8 @@ export function createTropicalIslandData() {
     bushes,
     rocks,
     details,
+    sandDetails,
+    grassTufts,
     surveyPoints,
     expeditionRoutes,
   };
@@ -479,22 +526,8 @@ export function renderIslandGround(ctx, data, time) {
   // 6. Eastern Lagoon
   renderLagoonWater(ctx, contours, LAGOON_CENTER, time);
 
-  // 7. Central Highland Plateau + Cliff Edge + Ramps
-  ctx.fillStyle = COLORS.CLIFF_EDGE;
-  traceContour(ctx, contours.plateauBase);
-  ctx.fill();
-
-  ctx.fillStyle = COLORS.PLATEAU_GRASS;
-  traceContour(ctx, contours.plateauTop);
-  ctx.fill();
-
-  // Plateau rim highlight
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-  ctx.lineWidth = 2;
-  traceContour(ctx, contours.plateauTop);
-  ctx.stroke();
-  ctx.restore();
+  // 7. Beach pebbles, grass tufts, and Central Highland Plateau cliff striations
+  renderTerrainDetails(ctx, data, time);
 
   // Wooden / Stone Ramps up to Plateau
   for (const ramp of ramps) {
@@ -599,4 +632,7 @@ export function renderIslandGround(ctx, data, time) {
     ctx.stroke();
   }
   ctx.restore();
+
+  // 11. Subtle sea-breeze atmosphere motes
+  renderAmbientBreeze(ctx, time);
 }
