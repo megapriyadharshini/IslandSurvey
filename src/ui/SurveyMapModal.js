@@ -74,6 +74,7 @@ export class SurveyMapModal {
     this.selectedPinId = null;
     this.hoveredPinId = null;
     this.selectedRouteId = null;
+    this.hoveredRouteId = null;
     this._latestLevel = null;
     this._latestPlayer = null;
     this._activeSurveyPoints = [];
@@ -104,6 +105,24 @@ export class SurveyMapModal {
       }
     });
     this.routeListEl?.addEventListener('click', (event) => this._handleRouteClick(event));
+    this.routeListEl?.addEventListener('mouseover', (event) => {
+      const btn = event.target.closest('.route-option[data-route-id]');
+      const nextId = btn ? btn.dataset.routeId : null;
+      if (nextId !== this.hoveredRouteId) {
+        this.hoveredRouteId = nextId;
+        if (this._latestLevel && this.activeModal === 'map') {
+          this._drawMiniMap(this._latestLevel, this._latestPlayer);
+        }
+      }
+    });
+    this.routeListEl?.addEventListener('mouseleave', () => {
+      if (this.hoveredRouteId !== null) {
+        this.hoveredRouteId = null;
+        if (this._latestLevel && this.activeModal === 'map') {
+          this._drawMiniMap(this._latestLevel, this._latestPlayer);
+        }
+      }
+    });
     this.btnConfirmRoute?.addEventListener('click', () => {
       if (this._latestLevel?.allSurveysCompleted && this.selectedRouteId && this._onConfirmRoute) {
         this._onConfirmRoute(this.selectedRouteId);
@@ -206,7 +225,9 @@ export class SurveyMapModal {
   reset() {
     this.close();
     this.selectedPinId = null;
+    this.hoveredPinId = null;
     this.selectedRouteId = null;
+    this.hoveredRouteId = null;
   }
 
   _applyRiskTag(el, level, text) {
@@ -267,6 +288,7 @@ export class SurveyMapModal {
   _renderRouteOptions(level) {
     const unlocked = level.allSurveysCompleted;
     this.routeListEl.innerHTML = '';
+    const doneByCode = new Map(level.surveyPoints.map((pt) => [pt.code, pt.completed]));
 
     for (const route of level.routes) {
       const isSelected = this.selectedRouteId === route.id;
@@ -276,13 +298,20 @@ export class SurveyMapModal {
       btn.dataset.routeId = route.id;
       btn.setAttribute('aria-pressed', String(isSelected));
 
+      const chipsHtml = (route.stationCodes || [])
+        .map((code) => {
+          const isDone = doneByCode.get(code);
+          return `<span class="route-station-chip ${isDone ? 'done' : 'todo'}">${code} ${isDone ? '✓' : '○'}</span>`;
+        })
+        .join('');
+
       btn.innerHTML = `
         <div class="route-option-top">
           <span class="route-name-wrap">
             <span class="route-radio" aria-hidden="true"></span>
             <span>${route.code}: ${route.name}</span>
           </span>
-          <span class="route-sites-tag" style="color:${route.color}">${route.riskLabel}</span>
+          <span class="route-station-chips">${chipsHtml}</span>
         </div>
         <div class="route-option-desc">${route.description}</div>
       `;
@@ -301,7 +330,7 @@ export class SurveyMapModal {
       this.btnConfirmRoute.textContent = 'Select Route A, B, or C Above';
     } else {
       this.btnConfirmRoute.disabled = false;
-      this.btnConfirmRoute.textContent = `Confirm ${selectedRoute.code}: ${selectedRoute.name}`;
+      this.btnConfirmRoute.textContent = `Confirm & Depart: ${selectedRoute.code}`;
     }
   }
 
@@ -420,15 +449,19 @@ export class SurveyMapModal {
     ctx.fillStyle = '#9a6b42';
     ctx.fillRect(dock.x * sx, dock.y * sy, dock.width * sx, dock.height * sy);
 
-    // Expedition routes (draw unselected first, then selected on top)
+    // Expedition routes (draw unselected first, then hovered, then selected on top)
+    const activeRouteId = this.selectedRouteId || this.hoveredRouteId;
     const orderedRoutes = [...level.routes].sort((a, b) => {
       if (a.id === this.selectedRouteId) return 1;
       if (b.id === this.selectedRouteId) return -1;
+      if (a.id === this.hoveredRouteId) return 1;
+      if (b.id === this.hoveredRouteId) return -1;
       return 0;
     });
 
     for (const route of orderedRoutes) {
       const isSelected = this.selectedRouteId === route.id;
+      const isPreviewed = !isSelected && activeRouteId === route.id;
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -441,27 +474,45 @@ export class SurveyMapModal {
         });
       };
 
-      if (isSelected) {
+      if (isSelected || isPreviewed) {
         // Outer glow halo
         ctx.strokeStyle = route.color;
-        ctx.globalAlpha = 0.28;
-        ctx.lineWidth = 8;
+        ctx.globalAlpha = isSelected ? 0.28 : 0.2;
+        ctx.lineWidth = isSelected ? 8 : 6;
         traceRoute();
         ctx.stroke();
 
         // Crisp solid highlighted path
-        ctx.globalAlpha = 1;
-        ctx.lineWidth = 3.2;
-        ctx.setLineDash([]);
+        ctx.globalAlpha = isSelected ? 1 : 0.85;
+        ctx.lineWidth = isSelected ? 3.2 : 2.4;
+        ctx.setLineDash(isSelected ? [] : [6, 4]);
         traceRoute();
         ctx.stroke();
 
-        // Waypoint nodes along selected path
+        // Waypoint nodes & directional chevrons along highlighted path
         ctx.fillStyle = route.color;
-        for (const pt of route.waypoints) {
+        ctx.setLineDash([]);
+        for (let i = 0; i < route.waypoints.length; i++) {
+          const pt = route.waypoints[i];
           ctx.beginPath();
-          ctx.arc(pt.x * sx, pt.y * sy, 3.2, 0, Math.PI * 2);
+          ctx.arc(pt.x * sx, pt.y * sy, isSelected ? 3.2 : 2.5, 0, Math.PI * 2);
           ctx.fill();
+          if (isSelected && i < route.waypoints.length - 1) {
+            const nxt = route.waypoints[i + 1];
+            const mx = ((pt.x + nxt.x) * 0.5) * sx;
+            const my = ((pt.y + nxt.y) * 0.5) * sy;
+            const ang = Math.atan2((nxt.y - pt.y) * sy, (nxt.x - pt.x) * sx);
+            ctx.save();
+            ctx.translate(mx, my);
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.moveTo(4.5, 0);
+            ctx.lineTo(-3, -3.5);
+            ctx.lineTo(-3, 3.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
         }
       } else {
         ctx.strokeStyle = route.color;

@@ -785,6 +785,33 @@ body {
   white-space: nowrap;
 }
 
+.route-station-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  flex-shrink: 0;
+}
+
+.route-station-chip {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.08rem 0.28rem;
+  border-radius: 4px;
+}
+
+.route-station-chip.done {
+  color: var(--accent-success);
+  background: rgba(74, 222, 128, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.route-station-chip.todo {
+  color: var(--accent-amber);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
 .route-option-desc {
   font-size: 0.68rem;
   color: var(--text-muted);
