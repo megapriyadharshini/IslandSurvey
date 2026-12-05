@@ -29,12 +29,17 @@
             <span class="hud-label">LEVEL</span>
             <span id="hud-level" class="hud-value">1 / 2</span>
           </div>
+          <div id="hud-region-pill" class="hud-pill hud-pill-zone">
+            <span class="hud-label">ZONE</span>
+            <span id="hud-region" class="hud-value">South Pier</span>
+          </div>
           <div id="hud-surveys-pill" class="hud-pill hud-pill-progress">
             <span class="hud-label">SURVEYS</span>
             <span id="hud-surveys" class="hud-value">0 / 5</span>
             <span class="hud-progress-track" aria-hidden="true">
               <span id="hud-surveys-bar" class="hud-progress-fill"></span>
             </span>
+            <span id="hud-station-pips" class="hud-station-pips" aria-label="Survey station status"></span>
           </div>
           <button id="btn-map" class="hud-btn hud-btn-accent" type="button" title="Island Map (M)">
             Map [M]
@@ -46,9 +51,10 @@
             <span class="hud-label">TIME</span>
             <span id="hud-timer" class="hud-value">--:--</span>
           </div>
-          <div class="hud-pill">
+          <div class="hud-pill hud-pill-score">
             <span class="hud-label">SCORE</span>
             <span id="hud-score" class="hud-value">0</span>
+            <span id="hud-score-delta" class="hud-score-delta hidden" aria-hidden="true">+100</span>
           </div>
           <button id="btn-pause" class="hud-btn" type="button" title="Pause (Esc / P)">
             Pause

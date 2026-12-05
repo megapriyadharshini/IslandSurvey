@@ -161,6 +161,75 @@ body {
   color: var(--text-main);
 }
 
+.hud-pill-zone .hud-value {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--accent-teal);
+}
+
+.hud-station-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.hud-pip {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.08rem 0.26rem;
+  border-radius: 4px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hud-pip.done {
+  color: var(--bg-deep);
+  background: var(--accent-success);
+  border-color: var(--accent-success);
+}
+
+.hud-pill-score {
+  position: relative;
+}
+
+.hud-score-delta {
+  position: absolute;
+  top: 100%;
+  right: 0.45rem;
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-success);
+  background: rgba(8, 22, 33, 0.92);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  border-radius: 5px;
+  padding: 0.1rem 0.35rem;
+  pointer-events: none;
+  animation: scorePop 1.4s ease forwards;
+}
+
+@keyframes scorePop {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 .hud-btn {
   padding: 0.38rem 0.78rem;
   border-radius: 8px;

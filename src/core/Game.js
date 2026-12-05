@@ -30,6 +30,7 @@ export class Game {
     this.state = GAME_STATES.MENU;
     this.currentLevelNumber = 1;
     this.score = 0;
+    this.elapsedTime = 0;
     this.timeRemaining = null;
     this.level = new Level(1);
     this.player = new Player(
@@ -83,6 +84,8 @@ export class Game {
       totalLevels: CONFIG.TOTAL_LEVELS,
       completedSurveys: this.level.completedSurveys,
       totalSurveys: this.level.totalSurveys,
+      surveyPoints: this.level.surveyPoints,
+      regionLabel: this.level.getZoneLabel(this.player.x, this.player.y),
       score: this.score,
       timeRemaining: this.timeRemaining,
     });
@@ -90,6 +93,7 @@ export class Game {
 
   startNewExpedition() {
     this.score = 0;
+    this.elapsedTime = 0;
     this.loadLevel(1);
     this._setState(GAME_STATES.PLAYING);
   }
@@ -237,6 +241,7 @@ export class Game {
         this.resume();
       }
     } else if (this.state === GAME_STATES.PLAYING) {
+      this.elapsedTime += dt;
       if (this.modals.isOpen) {
         this.level.update(dt);
         if (this.input.wasJustPressed('Escape')) {

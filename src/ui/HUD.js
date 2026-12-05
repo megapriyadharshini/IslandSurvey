@@ -7,12 +7,17 @@ export class HUD {
   constructor() {
     this.hudRoot = document.getElementById('hud');
     this.levelEl = document.getElementById('hud-level');
+    this.regionEl = document.getElementById('hud-region');
     this.surveysPillEl = document.getElementById('hud-surveys-pill');
     this.surveysEl = document.getElementById('hud-surveys');
     this.surveysBarEl = document.getElementById('hud-surveys-bar');
+    this.stationPipsEl = document.getElementById('hud-station-pips');
     this.timerPillEl = document.getElementById('hud-timer-pill');
     this.timerEl = document.getElementById('hud-timer');
     this.scoreEl = document.getElementById('hud-score');
+    this.scoreDeltaEl = document.getElementById('hud-score-delta');
+    this._lastScore = 0;
+    this._deltaTimer = null;
 
     this.screens = {
       [GAME_STATES.MENU]: document.getElementById('screen-menu'),
@@ -62,22 +67,61 @@ export class HUD {
     });
   }
 
-  update({ levelNumber, totalLevels, completedSurveys, totalSurveys, score, timeRemaining }) {
-    this.levelEl.textContent = `${levelNumber} / ${totalLevels}`;
-    this.surveysEl.textContent = `${completedSurveys} / ${totalSurveys}`;
-    this.scoreEl.textContent = String(score);
+  update({
+    levelNumber,
+    totalLevels,
+    completedSurveys,
+    totalSurveys,
+    surveyPoints,
+    regionLabel,
+    score,
+    timeRemaining,
+  }) {
+    if (this.levelEl) this.levelEl.textContent = `${levelNumber} / ${totalLevels}`;
+    if (this.regionEl && regionLabel) this.regionEl.textContent = regionLabel;
+    if (this.surveysEl) this.surveysEl.textContent = `${completedSurveys} / ${totalSurveys}`;
+    if (this.scoreEl) this.scoreEl.textContent = String(score);
+
+    if (score > this._lastScore && this.scoreDeltaEl) {
+      const diff = score - this._lastScore;
+      this.scoreDeltaEl.textContent = `+${diff}`;
+      this.scoreDeltaEl.classList.remove('hidden');
+      this.scoreDeltaEl.style.animation = 'none';
+      void this.scoreDeltaEl.offsetWidth;
+      this.scoreDeltaEl.style.animation = '';
+      clearTimeout(this._deltaTimer);
+      this._deltaTimer = setTimeout(() => {
+        this.scoreDeltaEl?.classList.add('hidden');
+      }, 1450);
+    }
+    this._lastScore = score;
+
+    if (this.stationPipsEl && Array.isArray(surveyPoints)) {
+      const signature = surveyPoints.map((p) => `${p.code}:${p.completed ? 1 : 0}`).join('|');
+      if (this.stationPipsEl.dataset.sig !== signature) {
+        this.stationPipsEl.dataset.sig = signature;
+        this.stationPipsEl.innerHTML = surveyPoints
+          .map(
+            (p) =>
+              `<span class="hud-pip ${p.completed ? 'done' : ''}" title="${p.code}: ${p.name} (${p.completed ? 'Surveyed' : 'Pending'})">${p.code}</span>`
+          )
+          .join('');
+      }
+    }
 
     const pct = totalSurveys > 0 ? Math.round((completedSurveys / totalSurveys) * 100) : 0;
-    this.surveysBarEl.style.width = `${pct}%`;
+    if (this.surveysBarEl) this.surveysBarEl.style.width = `${pct}%`;
 
     const allDone = totalSurveys > 0 && completedSurveys === totalSurveys;
-    this.surveysPillEl.classList.toggle('is-complete', allDone);
-    this.buttons.map.classList.toggle('hud-btn-pulse', allDone);
-    this.buttons.map.textContent = allDone ? 'Select Route [M]' : 'Map [M]';
+    this.surveysPillEl?.classList.toggle('is-complete', allDone);
+    this.buttons.map?.classList.toggle('hud-btn-pulse', allDone);
+    if (this.buttons.map) {
+      this.buttons.map.textContent = allDone ? 'Select Route [M]' : 'Map [M]';
+    }
 
     const hasTimer = typeof timeRemaining === 'number';
-    this.timerPillEl.classList.toggle('hidden', !hasTimer);
-    if (hasTimer) {
+    this.timerPillEl?.classList.toggle('hidden', !hasTimer);
+    if (hasTimer && this.timerEl) {
       const clamped = Math.max(0, Math.ceil(timeRemaining));
       const mins = String(Math.floor(clamped / 60)).padStart(2, '0');
       const secs = String(clamped % 60).padStart(2, '0');

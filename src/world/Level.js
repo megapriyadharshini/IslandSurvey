@@ -139,6 +139,19 @@ export class Level {
     return sampleIslandTerrain(x, y, this.island);
   }
 
+  /** Returns a readable expedition zone name for HUD display based on coordinates. */
+  getZoneLabel(x, y) {
+    const terrain = this.getTerrainAt(x, y);
+    if (terrain.zone === 'dock') return 'South Pier';
+    if (terrain.zone === 'plateau' || terrain.zone === 'ramp') return 'Central Plateau';
+    if (terrain.zone === 'lagoon_water' || terrain.zone === 'stone') return 'Coral Lagoon';
+    if (terrain.zone === 'shallow_water' || terrain.zone === 'sand') return 'Coastal Shore';
+    if (y < 245) return 'Northern Ridge';
+    if (x < 520) return 'Western Grove';
+    if (x > 900) return 'Eastern Basin';
+    return 'Island Interior';
+  }
+
   /**
    * Resolves player collision against world bounds, deep ocean water, plateau cliff edges,
    * trees, bushes, and rocks using sub-stepping for smooth sliding and anti-tunneling.
