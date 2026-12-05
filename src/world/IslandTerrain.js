@@ -1,4 +1,9 @@
 import { COLORS, CONFIG } from '../core/Config.js';
+import {
+  renderLagoonWater,
+  renderWaterLayer,
+  traceContour,
+} from './EnvironmentRenderer.js';
 
 const ISLAND_CENTER = { x: CONFIG.WORLD_WIDTH / 2, y: CONFIG.WORLD_HEIGHT / 2 - 12 };
 const ISLAND_RADII = { rx: 575, ry: 325 };
@@ -40,18 +45,6 @@ function buildContour(center, radii, wobbleFn, scale = 1, steps = 110) {
     });
   }
   return points;
-}
-
-/**
- * Traces a smooth closed polygon onto a 2D canvas context.
- */
-function traceContour(ctx, points) {
-  ctx.beginPath();
-  ctx.moveTo(points[0].x, points[0].y);
-  for (let i = 1; i < points.length; i++) {
-    ctx.lineTo(points[i].x, points[i].y);
-  }
-  ctx.closePath();
 }
 
 /**
@@ -434,49 +427,8 @@ export function renderIslandGround(ctx, data, time) {
   const { WORLD_WIDTH, WORLD_HEIGHT, TILE_SIZE } = CONFIG;
   const { contours, dock, ramps, details } = data;
 
-  // 1. Deep Ocean Gradient
-  const oceanGrad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
-  oceanGrad.addColorStop(0, '#072438');
-  oceanGrad.addColorStop(0.5, COLORS.OCEAN_DEEP);
-  oceanGrad.addColorStop(1, '#092a42');
-  ctx.fillStyle = oceanGrad;
-  ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-
-  // 2. Animated Ocean Shimmer Waves
-  ctx.save();
-  ctx.strokeStyle = 'rgba(130, 218, 240, 0.14)';
-  ctx.lineWidth = 2;
-  for (let row = 0; row < 14; row++) {
-    const baseY = 36 + row * 62;
-    const shift = Math.sin(time * 0.9 + row * 0.8) * 18;
-    for (let col = 0; col < 10; col++) {
-      const wx = 40 + col * 145 + shift + (row % 2) * 70;
-      const wy = baseY + Math.cos(time * 1.1 + col) * 3;
-      ctx.beginPath();
-      ctx.moveTo(wx, wy);
-      ctx.quadraticCurveTo(wx + 24, wy - 5, wx + 48, wy);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-
-  // 3. Reef & Shallow Water
-  ctx.fillStyle = COLORS.OCEAN_MID;
-  traceContour(ctx, contours.reefOuter);
-  ctx.fill();
-
-  ctx.fillStyle = COLORS.OCEAN_SHALLOW;
-  traceContour(ctx, contours.shallowWater);
-  ctx.fill();
-
-  // Animated Shoreline Foam Ring
-  ctx.save();
-  const foamPulse = 3 + Math.sin(time * 2.2) * 1.8;
-  ctx.strokeStyle = COLORS.WATER_FOAM;
-  ctx.lineWidth = foamPulse;
-  traceContour(ctx, contours.wetSand);
-  ctx.stroke();
-  ctx.restore();
+  // 1-3. Animated Ocean, Reef, Shallow Water & Shoreline Surf Foam
+  renderWaterLayer(ctx, data, time);
 
   // 4. Wet & Dry Beach Sand
   ctx.fillStyle = COLORS.SAND_WET;
@@ -525,26 +477,7 @@ export function renderIslandGround(ctx, data, time) {
   ctx.restore();
 
   // 6. Eastern Lagoon
-  ctx.fillStyle = COLORS.SAND_WET;
-  traceContour(ctx, contours.lagoonRim);
-  ctx.fill();
-
-  ctx.fillStyle = '#2596ad';
-  traceContour(ctx, contours.lagoonWater);
-  ctx.fill();
-
-  // Lagoon animated sparkle ripples
-  ctx.save();
-  ctx.strokeStyle = 'rgba(220, 252, 255, 0.45)';
-  ctx.lineWidth = 1.6;
-  for (let i = 0; i < 4; i++) {
-    const rx = LAGOON_CENTER.x - 36 + i * 24;
-    const ry = LAGOON_CENTER.y - 8 + Math.sin(time * 2 + i) * 6;
-    ctx.beginPath();
-    ctx.arc(rx, ry, 8 + Math.sin(time * 2.5 + i) * 3, 0, Math.PI);
-    ctx.stroke();
-  }
-  ctx.restore();
+  renderLagoonWater(ctx, contours, LAGOON_CENTER, time);
 
   // 7. Central Highland Plateau + Cliff Edge + Ramps
   ctx.fillStyle = COLORS.CLIFF_EDGE;
