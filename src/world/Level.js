@@ -93,9 +93,35 @@ export class Level {
 
   /**
    * Resolves player collision against world bounds, deep ocean water, plateau cliff edges,
-   * trees, bushes, and rocks. Low obstacles can be jumped over when playerZ >= baseZ + height.
+   * trees, bushes, and rocks using sub-stepping for smooth sliding and anti-tunneling.
    */
   resolveMovement(prevX, prevY, nextX, nextY, radius, playerZ) {
+    const totalDx = nextX - prevX;
+    const totalDy = nextY - prevY;
+    const distance = Math.hypot(totalDx, totalDy);
+    const steps = Math.max(1, Math.min(4, Math.ceil(distance / 6)));
+
+    let curX = prevX;
+    let curY = prevY;
+    for (let s = 1; s <= steps; s++) {
+      const targetX = prevX + (totalDx * s) / steps;
+      const targetY = prevY + (totalDy * s) / steps;
+      const stepRes = this._resolveMovementStep(curX, curY, targetX, targetY, radius, playerZ);
+      curX = stepRes.x;
+      curY = stepRes.y;
+    }
+
+    const finalTerrain = this.getTerrainAt(curX, curY);
+    return {
+      x: curX,
+      y: curY,
+      groundZ: Math.max(0, finalTerrain.elevation),
+      inWater: finalTerrain.inWater,
+      zone: finalTerrain.zone,
+    };
+  }
+
+  _resolveMovementStep(prevX, prevY, nextX, nextY, radius, playerZ) {
     let x = Math.max(radius, Math.min(this.worldWidth - radius, nextX));
     let y = Math.max(radius, Math.min(this.worldHeight - radius, nextY));
 
@@ -118,14 +144,15 @@ export class Level {
     // Cliff wall check: climb via ramps or by jumping high enough (playerZ >= 10)
     const afterWaterTerrain = this.getTerrainAt(x, y);
     if (
-      afterWaterTerrain.elevation - prevTerrain.elevation >= 14 &&
+      afterWaterTerrain.elevation - prevTerrain.elevation >= 10 &&
+      afterWaterTerrain.zone !== 'ramp' &&
       playerZ < 10
     ) {
       const tryX = this.getTerrainAt(x, prevY);
       const tryY = this.getTerrainAt(prevX, y);
-      if (tryX.elevation - prevTerrain.elevation < 14) {
+      if (tryX.elevation - prevTerrain.elevation < 10 || tryX.zone === 'ramp') {
         y = prevY;
-      } else if (tryY.elevation - prevTerrain.elevation < 14) {
+      } else if (tryY.elevation - prevTerrain.elevation < 10 || tryY.zone === 'ramp') {
         x = prevX;
       } else {
         x = prevX;
@@ -153,14 +180,14 @@ export class Level {
       }
     }
 
-    const finalTerrain = this.getTerrainAt(x, y);
-    return {
-      x,
-      y,
-      groundZ: Math.max(0, finalTerrain.elevation),
-      inWater: finalTerrain.inWater,
-      zone: finalTerrain.zone,
-    };
+    // Re-clamp to world bounds and prevent circle push into deep water
+    x = Math.max(radius, Math.min(this.worldWidth - radius, x));
+    y = Math.max(radius, Math.min(this.worldHeight - radius, y));
+    if (!this.getTerrainAt(x, y).walkable) {
+      return { x: prevX, y: prevY };
+    }
+
+    return { x, y };
   }
 
   /** Finds the nearest survey marker within interaction range, or null. */

@@ -72,8 +72,8 @@ export function createTropicalIslandData() {
 
   // Two gentle ramps climbing up to the central plateau (elevation 0 -> 16)
   const ramps = [
-    { x: 545, y: 448, width: 72, height: 56, angle: -0.35 }, // SW ramp
-    { x: 862, y: 318, width: 70, height: 54, angle: -0.35 }, // NE ramp
+    { x: 545, y: 448, width: 72, height: 56, angle: -0.35, climb: 'ne' }, // SW ramp (bottom-left 0 -> top-right 16)
+    { x: 862, y: 318, width: 70, height: 54, angle: -0.35, climb: 'sw' }, // NE ramp (top-right 0 -> bottom-left 16)
   ];
 
   const trees = [
@@ -436,7 +436,7 @@ export function sampleIslandTerrain(x, y, data) {
     return { zone: 'lagoon_water', elevation: -2, walkable: true, inWater: true };
   }
 
-  // Check ramps leading up to the central plateau
+  // Check ramps leading up to the central plateau with smooth slope interpolation
   for (const ramp of ramps) {
     if (
       x >= ramp.x &&
@@ -444,7 +444,11 @@ export function sampleIslandTerrain(x, y, data) {
       y >= ramp.y &&
       y <= ramp.y + ramp.height
     ) {
-      return { zone: 'ramp', elevation: 10, walkable: true, inWater: false };
+      const u = (x - ramp.x) / ramp.width;
+      const v = (y - ramp.y) / ramp.height;
+      const progress = ramp.climb === 'sw' ? (1 - u + v) * 0.5 : (u + (1 - v)) * 0.5;
+      const clamped = Math.max(0, Math.min(1, progress));
+      return { zone: 'ramp', elevation: clamped * 16, walkable: true, inWater: false };
     }
   }
 
