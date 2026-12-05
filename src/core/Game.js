@@ -253,9 +253,10 @@ export class Game {
         } else {
           this.level.update(dt);
           this.player.update(dt, this.input, this.level);
-          this.camera.follow(this.player.x, this.player.y, dt);
-
           this.nearbyMarker = this.level.getNearbySurveyPoint(this.player.x, this.player.y);
+          this.camera.setTargetZoom(this.nearbyMarker ? 1.04 : 1);
+          this.camera.follow(this.player.x, this.player.y, dt, this.player.vx, this.player.vy);
+
           if (this.nearbyMarker && this.input.wasJustPressed('KeyE')) {
             const newlyCompleted = this.level.completeSurveyPoint(this.nearbyMarker);
             if (newlyCompleted) {
@@ -294,9 +295,12 @@ export class Game {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-    // World space pass with camera offset
+    // World space pass with camera offset and subtle zoom
     ctx.save();
-    ctx.translate(-Math.round(this.camera.x), -Math.round(this.camera.y));
+    if (this.camera.zoom !== 1) {
+      ctx.scale(this.camera.zoom, this.camera.zoom);
+    }
+    ctx.translate(-this.camera.renderX, -this.camera.renderY);
     this.level.renderGround(ctx);
     this.level.renderWorldEntities(ctx, this.player);
     ctx.restore();
